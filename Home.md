@@ -6,7 +6,7 @@ Below you will find the links to each **Micro Sprint (MS)** and **Sprint** deliv
 
 ## 🧩 Micro Sprints
 
-- **[MS2](#)**
+- **[MS2](https://www.canva.com/design/DAG_ef5aQuE/052pJQF8SJnOFoZXmr2nHw/edit?utm_content=DAG_ef5aQuE&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)**
 - **[MS3](#)**
 - **[MS4](#)**
 
