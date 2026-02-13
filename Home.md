@@ -8,7 +8,7 @@ Below you will find the links to each **Micro Sprint (MS)** and **Sprint** deliv
 
 - **[MS2](https://github.com/G06-ISIS3510-1/Project/blob/main/documents/MS2.md)**
 - **[MS3](https://github.com/G06-ISIS3510-1/Project/blob/main/documents/MS3.md)**
-- **[MS4](#)**
+- **[MS4](https://github.com/G06-ISIS3510-1/Project/blob/main/documents/MS4.md)**
 
 ---
 
