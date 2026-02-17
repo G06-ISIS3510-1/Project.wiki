@@ -14,7 +14,7 @@ Below you will find the links to each **Micro Sprint (MS)** and **Sprint** deliv
 
 ## 🚀 Sprint 1
 
-- **[Sprint 1](#)**
+- **[Sprint 1](https://github.com/G06-ISIS3510-1/Project/blob/main/documents/Sprint1.md)**
 
 ---
 
