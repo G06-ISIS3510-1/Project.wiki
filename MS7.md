@@ -152,7 +152,7 @@ This view allows users to manage their personal account information and platform
 
 From left to right: / [login], /create-ride and /active-ride
 
-<img width="1500" alt="Driver" src="https://github.com/user-attachments/assets/6241a448-8305-4fa9-b7ca-368a02b0286a" />
+<img width="1200" alt="Driver" src="https://github.com/user-attachments/assets/6241a448-8305-4fa9-b7ca-368a02b0286a" />
 
 
 
@@ -173,7 +173,12 @@ This view allows drivers to manage a ride that is currently in progress. It disp
 
 ### For Passenger:
 
-#### Login /login
+
+From left to right: /login, /signin, /register, /rides
+<img width="2986" alt="Passenger" src="https://github.com/user-attachments/assets/509df987-6a18-46e1-9a24-a368066affed" />
+
+
+#### Login (/login)
 
 The /login endpoint is responsible for authenticating users who already have an account in the system. Through this endpoint, the user submits their credentials, typically an email address and password, which are then verified by the authentication service. The system compares the provided credentials with the stored user information in the database. If the authentication is successful, the system generates and returns an access token or session identifier that allows the user to securely interact with the platform. This token is required to access protected resources such as ride requests, user profile information, and ride history. If the credentials are invalid or the user does not exist, the system returns an authentication error indicating that access was denied.
 
@@ -192,7 +197,20 @@ The /rides endpoint manages all operations related to rides within the ride-shar
 ---
 ## Advance
 
-The Flutter development team has also made some progress in implementing these routes. Below is the link to their repository, where the current progress and implementation details can be reviewed.
+The Flutter development team has also made some progress in implementing some of the views:
+
+
+* Register (pantalla de registro)
+* Forgot Password (recuperación; UI del prototipo)
+* Dashboard / Home (/dashboard)
+* Notifications (/notifications)
+* Create Ride (/create-ride)
+* Find/Search Ride (/rides)
+* Active Ride Management (/active-ride)
+* Group Coordination (Chat overlay) (/group/:rideId)
+
+
+Below is the link to their repository, where the current progress and implementation details can be reviewed.
 
 ### Flutter Repository
 https://github.com/G06-ISIS3510-1/Flutter.git
