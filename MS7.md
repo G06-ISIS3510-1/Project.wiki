@@ -105,18 +105,61 @@ For Driver:
 * /active-ride
 * / [login for driver]
 
-
 For Passenger:
 * /login
 * /signin
 * /register
 * /rides
 
-In fact, if you add the path of the view to the links (e.g. ginger-chart-68648985.figma.site/dashboard) you will be able to see the specific view.
+In fact, if you add the path of the view to the links (e.g. https://ginger-chart-68648985.figma.site/dashboard) you will be able to see the specific view.
 
 ---
 
-## Description 
+## Descriptions of views
+
+---
+
+### Common to both roles:
+
+#### Dashboard (/dashboard)
+
+This view is the main home screen of the Wheels app. It provides a quick overview of the user’s current ride and important activity information. At the top, the user can see personal stats such as the total number of rides, reliability score, and overall rating. The central section displays a map with the real-time location of the ride and an estimated arrival time. Below the map, the screen shows details of the active ride, including the driver’s profile, vehicle information, pickup and destination points, trip progress, distance, and fare. A bottom navigation bar allows users to quickly switch between Home, Rides, Alerts, and Profile sections.
+
+#### Trust & Fairness (/trust)
+
+This view shows the user’s reliability and accountability metrics within the platform. It displays an overall trust score based on behaviors such as punctuality, on-time payments, and cancellations. The screen also includes a performance breakdown that helps users understand how their actions affect their reputation and reliability in the community.
+
+#### Reviews & Ratings (/reviews)
+
+This view displays the reputation of a driver through ratings and feedback from previous passengers. It includes the overall rating, review distribution, verification status, punctuality and payment metrics, and a list of user reviews describing their ride experiences.
+
+#### Notifications (/notifications)
+
+This view shows real-time updates related to the user’s rides and activity on the platform. It includes alerts such as driver arrival times, payment reminders, earned punctuality points, new reviews, and ride completion updates, helping users stay informed about important events.
+
+Profile (/profile)
+
+This view allows users to manage their personal account information and platform settings. At the top, it displays the user’s profile card with their name, verification status, join date, and key activity metrics such as total rides, reliability score, rating, and reward points. Below, users can review their contact information and access account options like Trust & Fairness metrics, payment methods, and rewards management.
+
+---
+
+### For Driver:
+
+Create Ride (/create-ride)
+
+This view allows drivers to publish a new ride for other students. It shows an estimated earnings section based on the number of available seats and price per seat. Below, drivers enter route details such as pickup location and destination, and schedule the trip by selecting a date. Once the information is completed, the driver can publish the ride so passengers can view and join it.
+
+
+Active Ride (/active-ride)
+
+This view allows drivers to manage a ride that is currently in progress. It displays the trip status, a map with the current route, and the estimated time remaining to reach the destination. Below, the screen shows route details including pickup location, destination, departure time, and estimated arrival. It also lists the passengers in the ride along with their seat assignment and basic contact options, helping the driver keep track of everyone during the trip.
+
+
+/ [login for driver]
+
+This view is the entry point to the Wheels app. It introduces the platform and highlights key features such as verified student access, safe rides, and coordinated schedules. Users can sign in using their university email or continue with a Google account. At the bottom, the screen also includes links to the platform’s terms of service and privacy policy.
+
+---
 
 ### For Passenger:
 
