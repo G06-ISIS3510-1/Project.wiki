@@ -21,7 +21,7 @@ Below you will find the links to each **Micro Sprint (MS)** and **Sprint** deliv
 ## 🧩 Micro Sprints (Continuation)
 
 - **[MS6](https://github.com/G06-ISIS3510-1/Project/blob/main/documents/MS6.md)**
-- **[MS7](#)**
+- **[MS7](https://github.com/G06-ISIS3510-1/Project/wiki/MS7)**
 
 ---
 
