@@ -88,3 +88,30 @@ https://ginger-chart-68648985.figma.site
 https://charm-scrum-09656872.figma.site
 
 These links are accessible without authentication.
+
+In total we have 13 screens:
+
+The views that are common to both roles are:
+
+* /dashboard
+* /trust
+* /reviews
+* /notifications
+* /profile
+
+For Driver:
+
+* /create-ride
+* /active-ride
+* /home
+
+For Passenger:
+* /login
+* /signin
+* /register
+* /rides
+
+
+---
+
+## Description 
