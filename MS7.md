@@ -111,7 +111,7 @@ For Passenger:
 * /register
 * /rides
 
-
+In fact, if you add the path of the view to the links (e.g. ginger-chart-68648985.figma.site/dashboard) you will be able to see the specific view.
 ---
 
 ## Description 
