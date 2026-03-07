@@ -89,7 +89,7 @@ https://charm-scrum-09656872.figma.site
 
 These links are accessible without authentication.
 
-In total we have 13 screens:
+In total we have 12 screens:
 
 The views that are common to both roles are:
 
