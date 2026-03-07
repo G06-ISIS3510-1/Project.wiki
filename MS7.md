@@ -133,3 +133,11 @@ The /register endpoint allows new users to create an account in the platform. Th
 #### /rides
 
 The /rides endpoint manages all operations related to rides within the ride-sharing platform. This endpoint allows users to interact with the core functionality of the application, which includes requesting rides, viewing available rides, and accessing information about ongoing or completed trips. Through this endpoint, the system processes ride-related data such as the pickup location, destination, estimated distance, driver assignment, and ride status. The endpoint also enables users to monitor the progress of their ride requests and retrieve historical ride data if needed. By centralizing ride management in a single endpoint, the platform ensures that ride creation, updates, and retrieval of ride information are handled consistently across the application.
+
+---
+## Advance
+
+The Flutter development team has also made some progress in implementing these routes. Below is the link to their repository, where the current progress and implementation details can be reviewed.
+
+
+
