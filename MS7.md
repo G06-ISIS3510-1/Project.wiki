@@ -10,7 +10,7 @@ Wheels solves this problem by providing a dedicated platform where verified univ
 
 Passengers benefit from more affordable and predictable transportation options, while drivers can share trips they were already planning to make and split costs with others. Because every user is verified through the university, the platform also increases trust and accountability within the community.
 
-Overall, Wheels transforms an informal and sometimes frustrating process into a simple, organized, and reliable mobility solution designed specifically for university life.
+Wheels transforms an informal and sometimes frustrating process into a simple, organized, and reliable mobility solution designed specifically for university life.
 
 ---
 
@@ -26,7 +26,7 @@ In addition, Wheels replaces chaotic messaging coordination with clear and struc
 
 Another important difference is the emphasis on **accountability and reliability**. The platform tracks behaviors such as punctuality, cancellations, and payment history, allowing users to build a reputation over time. This encourages responsible participation and helps maintain a trustworthy community environment.
 
-By combining community verification, structured ride coordination, and transparent reputation systems, Wheels offers a solution that is more organized than informal messaging groups and more affordable than commercial ride-hailing services.
+Wheels offers a solution that is more organized than informal messaging groups and more affordable than commercial ride-hailing services.
 
 ---
 
@@ -72,7 +72,7 @@ Another CAS capability involves monitoring punctuality. By combining location da
 
 These context-aware features rely on several components working together. Sensors such as GPS collect raw data about location and movement. The system stores ride history and behavioral data in its databases. Processing algorithms analyze this information to detect patterns such as arrival times or route progress. Finally, the app communicates relevant information to users through notifications, ride tracking screens, and reliability indicators.
 
-By using contextual data in this way, Wheels becomes more than just a coordination tool. It becomes an adaptive system that actively improves safety, trust, and reliability in the ride-sharing experience.
+By using contextual data in this way, Wheels becomes an adaptive system that actively improves safety, trust, and reliability in the ride-sharing experience.
 
 
 ---
