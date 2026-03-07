@@ -121,6 +121,11 @@ In fact, if you add the path of the view to the links (e.g. https://ginger-chart
 
 ### Common to both roles:
 
+From left to right: /dashboard, /trust, /reviews, /notifications, /profile:
+
+<img width="3683" alt="Untitled design (1)" src="https://github.com/user-attachments/assets/2ca536b9-e5d6-4892-b96c-fe715bd6ea0e" />
+
+
 #### Dashboard (/dashboard)
 
 This view is the main home screen of the Wheels app. It provides a quick overview of the user’s current ride and important activity information. At the top, the user can see personal stats such as the total number of rides, reliability score, and overall rating. The central section displays a map with the real-time location of the ride and an estimated arrival time. Below the map, the screen shows details of the active ride, including the driver’s profile, vehicle information, pickup and destination points, trip progress, distance, and fare. A bottom navigation bar allows users to quickly switch between Home, Rides, Alerts, and Profile sections.
@@ -145,6 +150,16 @@ This view allows users to manage their personal account information and platform
 
 ### For Driver:
 
+From left to right: / [login], /create-ride and /active-ride
+
+<img width="1500" alt="Driver" src="https://github.com/user-attachments/assets/6241a448-8305-4fa9-b7ca-368a02b0286a" />
+
+
+
+#### / [login for driver]
+
+This view is the entry point to the Wheels app. It introduces the platform and highlights key features such as verified student access, safe rides, and coordinated schedules. Users can sign in using their university email or continue with a Google account. At the bottom, the screen also includes links to the platform’s terms of service and privacy policy.
+
 #### Create Ride (/create-ride)
 
 This view allows drivers to publish a new ride for other students. It shows an estimated earnings section based on the number of available seats and price per seat. Below, drivers enter route details such as pickup location and destination, and schedule the trip by selecting a date. Once the information is completed, the driver can publish the ride so passengers can view and join it.
@@ -153,11 +168,6 @@ This view allows drivers to publish a new ride for other students. It shows an e
 #### Active Ride (/active-ride)
 
 This view allows drivers to manage a ride that is currently in progress. It displays the trip status, a map with the current route, and the estimated time remaining to reach the destination. Below, the screen shows route details including pickup location, destination, departure time, and estimated arrival. It also lists the passengers in the ride along with their seat assignment and basic contact options, helping the driver keep track of everyone during the trip.
-
-
-#### / [login for driver]
-
-This view is the entry point to the Wheels app. It introduces the platform and highlights key features such as verified student access, safe rides, and coordinated schedules. Users can sign in using their university email or continue with a Google account. At the bottom, the screen also includes links to the platform’s terms of service and privacy policy.
 
 ---
 
