@@ -1,45 +1,79 @@
-# 1) One Defined Idea (Single Solution)
+# 1. Value Proposition of the Solution
 
-**Wheels is a university-exclusive ride-sharing platform that connects verified students inside the same campus community to coordinate safe, reliable and cost-efficient rides, with two tailored experiences: Passenger and Driver.**
+## Value Proposal
 
-Wheels is built around **trust-by-design**: only verified university members can access the platform, reducing uncertainty and increasing safety during ride coordination and financial transactions.
+The value of **Wheels** comes from making student carpooling easier, safer, and more organized for the community at **Universidad de los Andes**.
 
-The system includes:
-- A **Passenger interface** for searching and joining rides.
-- A **Driver interface** for publishing rides and managing earnings.
+Right now, many students coordinate rides through WhatsApp groups or social media. While this works sometimes, it often becomes chaotic: important messages get lost in long conversations, pickup times are unclear, payments are delayed, and last-minute cancellations are common. This creates stress and uncertainty for both drivers and passengers.
 
-This dual-experience approach reinforces clarity of roles and optimizes the UX for each user type.
+Wheels solves this problem by providing a dedicated platform where verified university students can coordinate rides in a structured way. Instead of relying on scattered messages, users can search for rides, book seats, publish trips, and manage payments directly inside the app.
 
----
+Passengers benefit from more affordable and predictable transportation options, while drivers can share trips they were already planning to make and split costs with others. Because every user is verified through the university, the platform also increases trust and accountability within the community.
 
-# 2) Value Proposition
-
-## For Passengers
-- Safer rides within a **verified university network**
-- Lower cost compared to traditional ride-hailing
-- Higher reliability for recurring routes (home–campus–events)
-- Transparent ride information and ratings
-
-## For Drivers
-- Flexible income from trips they already make
-- Reduced cancellation risk through verified users
-- Clear financial transparency (earnings, ride history, states)
-- Reputation system that reinforces accountability
-
-## Key Differentiators
-
-1. Closed community (university verification required)
-2. Driver-centered financial clarity
-3. Mobility optimized for student routines
-4. Community-based trust model
-
-> **Wheels delivers safe, verified student mobility with transparent earnings and community-based accountability.**
+Overall, Wheels transforms an informal and sometimes frustrating process into a simple, organized, and reliable mobility solution designed specifically for university life.
 
 ---
 
-# 3) UI/UX Design System (Material + Flat Design)
+## Uniqueness of the Solution
 
-The design follows **Material Design** and **Flat Design** principles, ensuring it is aligned with mobile application standards and not web-only interaction patterns.
+What makes Wheels different from other ride-sharing solutions is its focus on a **closed university community**.
+
+Unlike commercial ride-hailing apps that operate in open markets and charge service fees, Wheels is designed specifically for students who already share the same campus environment. Access to the platform requires university verification, which means users know they are sharing rides with other members of the same academic community.
+
+This approach naturally increases trust and reduces many of the safety concerns that exist in open ride-sharing platforms.
+
+In addition, Wheels replaces chaotic messaging coordination with clear and structured ride management. Users can easily see ride details such as departure time, price, available seats, and driver reputation before making a decision. Automated notifications, booking confirmations, and ride status updates remove the need for constant manual communication.
+
+Another important difference is the emphasis on **accountability and reliability**. The platform tracks behaviors such as punctuality, cancellations, and payment history, allowing users to build a reputation over time. This encourages responsible participation and helps maintain a trustworthy community environment.
+
+By combining community verification, structured ride coordination, and transparent reputation systems, Wheels offers a solution that is more organized than informal messaging groups and more affordable than commercial ride-hailing services.
+
+---
+
+## Comparison with Existing Solutions
+
+Students currently rely on two main alternatives to organize transportation: informal coordination through messaging apps and commercial ride-hailing platforms.
+
+Messaging apps allow students to connect with friends or classmates, but they lack structure. Ride information is scattered across conversations, coordination takes time, and there are no systems for tracking payments, verifying reliability, or managing cancellations.
+
+On the other hand, commercial ride-hailing services provide structured booking systems and professional drivers, but they are often expensive for students due to service fees and dynamic pricing.
+
+Wheels combines the advantages of both approaches. It keeps the **community-based trust of student-to-student rides** while introducing the **organization and reliability of a dedicated mobility platform**.
+
+By centralizing ride information, providing transparent reliability indicators, and simplifying booking and payment coordination, Wheels offers a balanced solution that improves the commuting experience without increasing costs.
+
+---
+
+# Value Generated by Smart Features
+
+The smart features in Wheels add value by making the platform more efficient, reliable, and easier to use.
+
+One of the most important features is **Smart Ride Matching**, which automatically suggests the most compatible rides for passengers based on routes, schedules, and past user behavior. Instead of manually checking many options, users receive recommendations that are more likely to fit their needs, saving time and improving ride occupancy.
+
+Another useful feature is **Habit-Based Ride Suggestions**, which learns the user’s typical travel patterns over time. For example, if a student regularly travels between home and campus at similar times, the system can suggest rides that match those routines. This reduces the effort required to organize transportation every day.
+
+The **Trust Score System** also plays an important role in generating value. By analyzing factors such as punctuality, cancellations, payment behavior, and reviews, the system creates a reliability score for each user. This makes it easier for passengers and drivers to decide who they want to ride with and encourages responsible behavior within the platform.
+
+Additionally, the **Automatic Payment Escrow** system improves financial trust. Passenger payments are temporarily held until the ride is completed, ensuring that drivers receive payment and passengers are protected from potential issues.
+
+Finally, features such as the **Cancellation Risk Predictor** help drivers anticipate potential problems by identifying bookings that have a higher probability of cancellation based on historical patterns.
+
+Together, these smart features reduce uncertainty, improve coordination, and make the platform more convenient for daily commuting.
+
+---
+
+# Value Generated by CAS Features
+
+The Context-Aware System (CAS) features of Wheels create value by allowing the app to understand what is happening in the real world and adapt its behavior accordingly.
+
+One example is **Real-Time Trip Tracking and Arrival Detection**. By using the GPS sensor of the user’s phone, the system can monitor the route of the ride in real time. This allows the app to estimate arrival times, detect route deviations, and automatically determine when the trip has been completed. These capabilities improve safety, transparency, and coordination between drivers and passengers.
+
+Another CAS capability involves monitoring punctuality. By combining location data and scheduled ride times, the system can determine whether users arrive on time for departures. This information contributes to the trust score and helps identify reliable drivers and passengers.
+
+These context-aware features rely on several components working together. Sensors such as GPS collect raw data about location and movement. The system stores ride history and behavioral data in its databases. Processing algorithms analyze this information to detect patterns such as arrival times or route progress. Finally, the app communicates relevant information to users through notifications, ride tracking screens, and reliability indicators.
+
+By using contextual data in this way, Wheels becomes more than just a coordination tool. It becomes an adaptive system that actively improves safety, trust, and reliability in the ride-sharing experience.
+
 
 ---
 
