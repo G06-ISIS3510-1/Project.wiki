@@ -103,7 +103,8 @@ For Driver:
 
 * /create-ride
 * /active-ride
-* /home
+* / [login for driver]
+
 
 For Passenger:
 * /login
