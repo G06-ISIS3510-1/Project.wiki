@@ -116,20 +116,20 @@ For Passenger:
 
 ## Description 
 
-###For Passenger:
+### For Passenger:
 
-####/login
+#### /login
 
 The /login endpoint is responsible for authenticating users who already have an account in the system. Through this endpoint, the user submits their credentials, typically an email address and password, which are then verified by the authentication service. The system compares the provided credentials with the stored user information in the database. If the authentication is successful, the system generates and returns an access token or session identifier that allows the user to securely interact with the platform. This token is required to access protected resources such as ride requests, user profile information, and ride history. If the credentials are invalid or the user does not exist, the system returns an authentication error indicating that access was denied.
 
-####/signin
+#### /signin
 
 The /signin endpoint represents the entry point for users who want to access the platform using their existing accounts. It provides the interface or service through which users submit their login information. This endpoint is responsible for collecting the necessary authentication data, usually the user’s email and password, and forwarding it to the authentication mechanism of the system. Once the information is received, the system processes the request and determines whether the credentials correspond to a valid registered user. If the authentication is successful, the user is granted access to the platform and can navigate to the main features of the application. In many implementations, this endpoint also manages session initialization and redirects the user to the main dashboard of the application after a successful login.
 
-####/register
+#### /register
 
 The /register endpoint allows new users to create an account in the platform. Through this endpoint, users provide the necessary personal and authentication information required to generate a new profile within the system. This typically includes details such as the user’s name, email address, and password. Before creating the account, the system validates the input data to ensure it meets the required format and security conditions. Additionally, the system checks whether the email address is already associated with an existing account to prevent duplicate registrations. If all validations are successful, the system stores the new user information in the database and creates a unique user profile. After registration, the user can proceed to log in and start using the ride-sharing features of the application.
 
-####/rides
+#### /rides
 
 The /rides endpoint manages all operations related to rides within the ride-sharing platform. This endpoint allows users to interact with the core functionality of the application, which includes requesting rides, viewing available rides, and accessing information about ongoing or completed trips. Through this endpoint, the system processes ride-related data such as the pickup location, destination, estimated distance, driver assignment, and ride status. The endpoint also enables users to monitor the progress of their ride requests and retrieve historical ride data if needed. By centralizing ride management in a single endpoint, the platform ensures that ride creation, updates, and retrieval of ride information are handled consistently across the application.
