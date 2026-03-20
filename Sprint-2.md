@@ -12,10 +12,17 @@ This sprint includes the implementation of views, architectural decisions, analy
 In this sprint, we implemented the following business questions selected from Sprint 1. These questions are integrated into the analytics system and directly support product improvement and user experience optimization.
 
 
-**Implementation summary:**  
-We use device location and geocoding services to infer meaningful places and support ride publication and recommendation features.
+### Headline
 
-> **Note:** If any business question was adjusted after feedback from Sprint 1, the changes should be explicitly documented here, as requested by the deliverable. :contentReference[oaicite:2]{index=2}
+| № | Business question | Type | Implementation View | Responsible |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Q4. Which time is the user using the app more frequently? | Type 2 | Analytics Dashboard, App | Martín |
+| 2 | Q6. How frequently does a user cancels his/her rides? | Type 2 | Analytics Dashboard, App | |
+| 3 | Q9. Do passengers use the seat assignation method? | Type 3 | Analytics Dashboard ||
+| 4 | Q10. What percentage of users use the rating system after a ride? | Type 3| Analytics Dashboard | Mauricio |
+| 5 | Q12. Which drivers complete the most amount of rides? | Type 4 | Analytics Dashboard ||
+| 6 | Q13. Which are the most frequent destinations of a user? | Type * (2 and 4) | Analytics Dashboard ||
+
 
 ---
 
