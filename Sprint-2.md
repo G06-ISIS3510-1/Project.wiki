@@ -219,6 +219,12 @@ The sprint also includes the implementation of the main views required for the s
 
 ## 7. Contribution table
 
+Our team prioritized an equitable distribution of work; however, because many tasks were collaborative, standard activity metrics like commit counts or pull requests do not accurately reflect individual effort. Discrepancies in coding styles—such as variations in commit size, task granularity, and time spent on pair programming or peer reviews, mean that raw data fails to capture the full scope of each member's contributions.
+
+| Member | Contributions table |
+| :--- | :--- | 
+| Mauricio | • Implemented the Login and Users View <br> • Designed the general architecture |
+
 ---
 
 
