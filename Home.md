@@ -27,7 +27,7 @@ Below you will find the links to each **Micro Sprint (MS)** and **Sprint** deliv
 
 ## 🚀 Sprint 2
 
-- **[Sprint 2](#)**
+- **[Sprint 2](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-2)**
 
 ---
 
