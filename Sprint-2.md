@@ -223,7 +223,7 @@ Our team prioritized an equitable distribution of work; however, because many ta
 
 | Member | Contributions table |
 | :--- | :--- | 
-| Mauricio | • Implemented the Login and Users View <br> • Designed the general architecture diagram <br> • etc |
+| Mauricio | • Implemented the Login and Users View <br> • Designed the general architecture diagram <br> • etc <br> |
 
 ---
 
