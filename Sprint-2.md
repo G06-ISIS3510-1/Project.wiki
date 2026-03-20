@@ -1,13 +1,13 @@
 # Sprint 2 – App Implementation
 
-## 1. Introduction
+## Introduction
 
 In Sprint 2, we focused on implementing the core mobile application features of **Wheels**, together with the analytics support required to answer selected business questions.  
 This sprint includes the implementation of views, architectural decisions, analytics pipeline design, and mobile functionalities related to sensing, context-awareness, smart behavior, authentication, and external services.
 
 ---
 
-## 2. Implemented Business Questions
+## 1. Implemented Business Questions
 
 In this sprint, we implemented the following business questions selected from Sprint 1. These questions are integrated into the analytics system and directly support product improvement and user experience optimization.
 
@@ -19,11 +19,11 @@ We use device location and geocoding services to infer meaningful places and sup
 
 ---
 
-## 3. Analytics Pipeline
+## 2. Analytics Pipeline
 
 The analytics pipeline was designed to capture mobile events, transform them into useful behavioral information, and support the implemented business questions.
 
-### 3.1 Pipeline Overview
+### 2.1 Pipeline Overview
 
 The pipeline starts in the mobile app, where relevant events are captured, such as:
 - app usage timestamps
@@ -36,11 +36,11 @@ The pipeline starts in the mobile app, where relevant events are captured, such 
 
 These events are then sent to backend/cloud services, stored, processed, and later used to answer business questions and support smart/context-aware features.
 
-### 3.2 Analytics Pipeline Diagram
+### 2.2 Analytics Pipeline Diagram
 
 ![Analytics Pipeline](PLACEHOLDER_ANALYTICS_PIPELINE_IMAGE)
 
-### 3.3 Pipeline Rationale
+### 2.3 Pipeline Rationale
 
 We designed the analytics pipeline to support both operational app functionality and data-driven improvements.  
 This pipeline allows us to:
@@ -53,7 +53,7 @@ This design was chosen because it keeps analytics integrated with the applicatio
 
 ---
 
-## 4. Architectural Design
+## 3. Architectural Design
 
 The architecture of Wheels was designed to support modularity, maintainability, and scalability.  
 The application follows a **feature-based modular structure** combined with a **layered design inspired by Clean Architecture**, where each feature is divided into:
@@ -65,7 +65,14 @@ This separation allows us to isolate UI logic, business logic, and data access r
 
 ---
 
-### 4.1 General Architecture Diagram
+### 3.1 General Architecture Diagram
+
+The architectural Style used was inspired by:
+
+- **Feature-Based Modularization**
+- **Layered Architecture inspired by Clean Architecture**
+
+### 3.2 Low-level Architecture Diagram
 
 ![Architecture diagram](https://github.com/user-attachments/assets/3be692b7-5678-4a0d-9348-b36d8ab5643a)
 
@@ -82,7 +89,7 @@ This architecture was selected because:
 
 ---
 
-### 4.2 Components Diagram
+### 3.3 Components Diagram
 
 ![Components diagram](https://github.com/user-attachments/assets/359cecfb-91ef-4db2-bb21-ec80690a16d8)
 
@@ -108,21 +115,14 @@ This modular approach improves:
 
 ---
 
-## 5. Architectural Patterns and Tactics
 
-The architecture includes the following patterns and tactics.
-
-### 5.1 Architectural Style
-- **Feature-Based Modularization**
-- **Layered Architecture inspired by Clean Architecture**
-
-### 5.2 Design Patterns Used
+### 3.4 Design Patterns Used
 The following design patterns were implemented where appropriate:
 
 
 ---
 
-### 5.3 Quality Tactics
+### 3.5 Quality Tactics
 The following tactics support important quality attributes:
 
 - **Modifiability:** feature separation and layered design make changes easier.
