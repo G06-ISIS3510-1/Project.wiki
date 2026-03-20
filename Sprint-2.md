@@ -17,7 +17,7 @@ In this sprint, we implemented the following business questions selected from Sp
 | № | Business question | Type | Implementation View | Responsible |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Q4. Which time is the user using the app more frequently? | Type 2 | Analytics Dashboard, App | Martín |
-| 2 | Q6. How frequently does a user cancels his/her rides? | Type 2 | Analytics Dashboard, App | |
+| 2 | Q6. How frequently does a user cancels his/her rides? | Type 2 | Analytics Dashboard, App | Andrés |
 | 3 | Q9. Do passengers use the seat assignation method? | Type 3 | Analytics Dashboard ||
 | 4 | Q10. What percentage of users use the rating system after a ride? | Type 3| Analytics Dashboard | Mauricio |
 | 5 | Q12. Which drivers complete the most amount of rides? | Type 4 | Analytics Dashboard ||
