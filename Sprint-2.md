@@ -133,11 +133,11 @@ The following tactics support important quality attributes:
 
 ---
 
-## 6. Implemented Features
+## 4. Implemented Features
 
 The following features were implemented in Sprint 2.
 
-### 6.1 Authentication Features
+### 4.1 Authentication Features
 - Institutional login
 - Session persistence
 - New device detection
@@ -145,34 +145,34 @@ The following features were implemented in Sprint 2.
 - Role-based behavior
 - Passenger/Driver switch
 
-### 6.2 Sensor-Based Features
+### 4.1.2 Sensor-Based Features
 - GPS ride tracking
 - Origin autocomplete when publishing a ride
 - Detection of relevant places such as home or university
 
-### 6.3 Type 2 Features
+### 4.1.3 Type 2 Features
 - Search and ranking by relevance
 - Cancellation/confirmation reminders
 - Notifications at habitual usage hours
 
-### 6.4 Context-Aware Features
+### 4.1.4 Context-Aware Features
 - Low-battery tracking mode
 - Payment flow handling during internet loss
 - Session recovery and continuity after app closure or device changes
 
-### 6.5 Smart Features
+### 4.1.5 Smart Features
 - Intelligent ranking of ride results
 - Reliability score and penalties
 - Badges and rewards for frequent drivers
 
-### 6.6 External Services
+### 4.1.6 External Services
 - Maps / geocoding API
 - Payment gateway
 - Push notification service
 
 ---
 
-## 7. Mapping Between Required Functionalities and Implemented Features
+## 4.2 Mapping Between Required Functionalities and Implemented Features
 
 The deliverable requires at least one implemented functionality per platform for: sensor usage, type 2 question support, context-aware behavior, smart feature, authentication, and external service. :contentReference[oaicite:3]{index=3}
 
@@ -187,7 +187,7 @@ The deliverable requires at least one implemented functionality per platform for
 
 ---
 
-## 8. Implemented Views
+## 5. Implemented Views
 
 The sprint also includes the implementation of the main views required for the supported features.
 
@@ -203,24 +203,19 @@ The sprint also includes the implementation of the main views required for the s
 
 > Each team member should be able to explain at least one implemented view during the Viva. :contentReference[oaicite:4]{index=4}
 
----
-
-## 9. Implementation Notes
-
-The implementation follows the designed architecture and reuses the same structural rules across features:
-- presentation handles UI and interaction,
-- domain handles business logic and use cases,
-- data handles repositories and external/cloud access.
-
-This consistency improves clarity in the codebase and supports future extension of the app.
 
 ---
 
-## 10. Team Distribution for Viva Voce
+## 6. Ethics Video
 
 ---
 
-## 11. Conclusion
+## 7. Contribution table
+
+---
+
+
+## Conclusion
 
 Sprint 2 allowed us to transform the conceptual work from Sprint 1 into an implemented mobile solution.  
 We designed and implemented the analytics pipeline, selected and answered business questions, defined a modular architecture, and developed the required features and views needed for the Viva Voce.
