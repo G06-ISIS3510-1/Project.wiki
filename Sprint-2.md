@@ -172,7 +172,7 @@ The system separates raw operational data, aggregated metrics, and derived score
 From an architectural perspective, this design combines the Repository pattern on the client side with an event-driven (Observer-like) model in the backend. The repository hides Firebase-specific details and exposes stable operations to the ViewModels, while Cloud Functions react to system events and enforce business rules centrally. This approach ensures consistency, prevents client-side manipulation, and supports future extensions such as additional metrics, penalties, or more advanced scoring strategies.
 
 ##### 3.4.2.2 Samara Martínez - Adapter pattern
-<img width="2237" height="771" alt="Captura de pantalla 2026-03-20 211108" src="https://github.com/user-attachments/assets/4bd5bf21-1801-45a4-a4a7-858dd2a15047" />
+<img width="1380" height="1305" alt="image" src="https://github.com/user-attachments/assets/71074daa-9491-46c2-9826-531ca41345a3" />
 
 The implemented design follows the Adapter pattern for the maps and geocoding feature. This pattern decouples the rides feature from the specific implementation details of the external Google Maps API, ensuring that the application does not directly depend on provider-specific request formats, response structures, or method names. Instead, the RideFeature interacts with the abstract interface IGeocodingService, which acts as an intermediary between the application logic and the external geocoding provider.
 
