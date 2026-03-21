@@ -251,8 +251,6 @@ Kotlin implemented features:
 ---
 ### 4.2 Mapping Between Required Functionalities and Implemented Features
 
-The deliverable requires at least one implemented functionality per platform for: sensor usage, type 2 question support, context-aware behavior, smart feature, authentication, and external service. :contentReference[oaicite:3]{index=3}
-
 | Required Category | Implemented Feature |
 |---|---|
 | Sensor | GPS ride tracking / origin autocomplete |
@@ -277,9 +275,6 @@ The sprint also includes the implementation of the main views required for the s
 - Profile view
 - Driver/passenger switch view
 - Trust/reliability view
-
-> Each team member should be able to explain at least one implemented view during the Viva. :contentReference[oaicite:4]{index=4}
-
 
 ---
 
