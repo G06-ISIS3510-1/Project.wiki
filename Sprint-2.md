@@ -30,18 +30,19 @@ In this sprint, we implemented the following business questions selected from Sp
 
 The analytics pipeline was designed to capture mobile events, transform them into useful behavioral information, and support the implemented business questions.
 
-### 2.1 Pipeline Overview
+## 2.1 Pipeline Overview
+The analytics pipeline is designed to capture high-impact mobile events, transforming raw user behavior into actionable insights that power the app’s smart features. 
 
-The pipeline starts in the mobile app, where relevant events are captured, such as:
-- app usage timestamps
-- ride creation events
-- ride cancellation events
-- booking confirmations
-- payment attempts
-- location-based publishing suggestions
-- notification interactions
+The architecture follows a streamlined **6-stage flow**:
 
-These events are then sent to backend/cloud services, stored, processed, and later used to answer business questions and support smart/context-aware features.
+1. **Data Sources:** Real-time tracking of user interactions (searches, views, bookings, and cancellations).
+2. **Firebase Analytics:** Ingestion and logging of specific events (`search_performed`, `ride_booked`).
+3. **Cloud Firestore:** Centralized persistence of users, rides, and event logs.
+4. **Cloud Functions:** Serverless processing to identify patterns and calculate metrics (top routes, peak hours).
+5. **Aggregated Insights:** Synthesis of processed data into high-level business logic.
+6. **App & Dashboard:** Value delivery via smart recommendations and usage metrics.
+
+---
 
 ### 2.2 Analytics Pipeline Diagram
 
