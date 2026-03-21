@@ -74,17 +74,14 @@ This separation allows us to isolate UI logic, business logic, and data access r
 
 ### 3.1 General Architecture Diagram
 
-The architectural Style used was inspired by:
-
-- **Feature-Based Modularization**
-- **Layered Architecture inspired by Clean Architecture**
+The architectural Style used was inspired by Layered Architecture in Clean Architecture
 
 ![Architecture diagram](https://github.com/user-attachments/assets/3be692b7-5678-4a0d-9348-b36d8ab5643a)
 
 #### Rationale
 
 Wheels follows a **client-cloud architecture**.  
-The mobile app is developed in Flutter and communicates with cloud-based backend services. Firebase is used to simplify backend operations such as authentication, database access, cloud functions, notifications, and analytics integration.
+The mobile app is developed in Flutter and Kotlin and communicates with cloud-based backend services. Firebase is used to simplify backend operations such as authentication, database access, cloud functions, notifications, and analytics integration. Other third party services like Mercado Pago facilitates the payment processes, and maps in future sprints will be implemented to present navigation in a smooth way. 
 
 This architecture was selected because:
 - it accelerates development,
