@@ -175,14 +175,6 @@ The architecture encapsulates the interaction logic within a dedicated service l
 * **Low Coupling:** Changes in the Firebase SDK or a transition to a different cloud provider only require updates within the Facade, leaving the UI untouched.
 * **Development Efficiency:** Simplifies the developer experience by providing a clean, ready-to-use API for complex data-driven features.
 
-### Facade Architecture Mapping
-| Requirement | Facade Method | Internal Orchestration |
-| :--- | :--- | :--- |
-| **Track Interaction** | `facade.trackSearch(route)` | Logs to Firebase Analytics + Updates Firestore Recents |
-| **Business Metrics** | `facade.getPeakHourStats()` | Triggers Cloud Function `getAggregatedInsights` |
-| **Smart Features** | `facade.getSuggestions()` | Fetches processed results from the `aggregated_insights` collection |
-
-
 ---
 
 #### 3.4.2 Design patterns in Kotlin
