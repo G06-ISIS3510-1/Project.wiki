@@ -141,6 +141,9 @@ Each diagram includes its rationale, showing how the clients handle the UI while
 ##### 3.4.1.1 Martín Del Gordo - Provider pattern
 <img width="1081" alt="provider_pattern" src="https://github.com/user-attachments/assets/b4458a8d-c9a0-48e7-bc47-f5402ec9a3a8" />
 
+##### 3.4.1.2 Jorge Bustamante - Observer pattern
+<img width="1081" alt="observer_pattern" src="https://github.com/user-attachments/assets/0f7b2d5c-b90b-4695-ba66-fa00e9702971" />
+
 
 The implemented design follows the Provider pattern using Riverpod as the state management solution for the analytics feature. This pattern decouples the presentation layer from the data and business logic, ensuring that UI components do not directly interact with Firebase services. Instead, the AdminDashboard consumes reactive providers such as `adminUsersProvider` and `engagementSummaryProvider`, which act as intermediaries between the interface and the data source.
 
