@@ -303,6 +303,7 @@ The sprint also includes the implementation of the main views required for the s
 
 ## 6. Ethics Video
 
+[Link](https://youtu.be/33DPaCLGWgQ)
 ---
 
 ## 7. Contribution table
