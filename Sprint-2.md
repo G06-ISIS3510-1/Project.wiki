@@ -48,17 +48,21 @@ The architecture follows a streamlined **6-stage flow**:
 
 <img alt="image" src="https://github.com/user-attachments/assets/9973e564-da42-4d7a-8de5-d450eea51e4e" />
 
-### 2.3 Pipeline Rationale
+## 2.3 Pipeline Rationale
 
-We designed the analytics pipeline to support both operational app functionality and data-driven improvements.  
-This pipeline allows us to:
-- collect events directly from the mobile interface,
-- centralize them in cloud services,
-- process them to identify patterns,
-- and use the results to improve user experience through reminders, suggestions, and adaptive behavior.
+The architecture was chosen to bridge the gap between **raw operational data** and **intelligent user experience**. By decoupling the capture, processing, and delivery phases, we achieve three key objectives:
 
-This design was chosen because it keeps analytics integrated with the application flow while remaining scalable and easy to maintain.
+* **Scalability:** The serverless stack (Firebase + Cloud Functions) handles growth without infrastructure overhead.
+* **Context-Awareness:** Processing logs into "Insights" allows the app to adapt to user behavior (e.g., suggesting rides during peak hours).
+* **Efficiency:** The linear flow ensures that analytics remain integrated with the app's core journey without compromising performance.
 
+### Key Logic Summary
+| Stage | Key Responsibility | Technologies |
+| :--- | :--- | :--- |
+| **Ingestion** | User Interaction Capture | Flutter / Firebase SDK |
+| **Storage** | Document-based persistence | Cloud Firestore |
+| **Processing** | Data Transformation | Cloud Functions (Node.js/Python) |
+| **Delivery** | UI/UX Enrichment | Mobile App & Admin Dashboard |
 ---
 
 ## 3. Architectural Design
