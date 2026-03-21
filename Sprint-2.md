@@ -45,7 +45,7 @@ These events are then sent to backend/cloud services, stored, processed, and lat
 
 ### 2.2 Analytics Pipeline Diagram
 
-<img width="1024" height="559" alt="image" src="https://github.com/user-attachments/assets/9973e564-da42-4d7a-8de5-d450eea51e4e" />
+<img alt="image" src="https://github.com/user-attachments/assets/9973e564-da42-4d7a-8de5-d450eea51e4e" />
 
 ### 2.3 Pipeline Rationale
 
