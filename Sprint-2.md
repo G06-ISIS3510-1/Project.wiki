@@ -156,6 +156,34 @@ That is why the app subscribes to Firestore payment updates through `snapshots()
 I used this approach in the payments feature because payments are asynchronous by nature and require backend validation. The Observer pattern fits very well here: it keeps the UI synchronized with real payment confirmation, reduces manual refresh logic, and ensures the app reflects the final backend-approved status. In short, it improves reliability, user experience, and architectural clarity by separating payment processing from payment state observation.
 
 ---
+## 3.4.1.2 Raúl - Facade Design Pattern
+
+The **Facade Pattern** is implemented to manage the complexity of the **Analytics Pipeline**, acting as a unified interface between the frontend and the multiple cloud services involved.
+
+### Rationale
+The analytics infrastructure is inherently complex, involving diverse services such as Cloud Firestore for data persistence, Cloud Functions for data transformation, and Firebase Analytics for event logging. Without a facade, the UI components would need to handle multiple SDKs and asynchronous logic simultaneously. By introducing the `AnalyticsFacade`, we provide a **single entry point** that hides this underlying complexity and exposes a simplified, semantic API to the rest of the application.
+
+### Implementation Strategy
+The architecture encapsulates the interaction logic within a dedicated service layer:
+
+1.  **Unified API:** UI components interact with high-level methods like `getSmartRecommendations()` or `trackUserBehavior()` instead of writing raw database queries.
+2.  **Orchestration:** The Facade class handles the internal orchestration—for instance, when tracking a search, it simultaneously logs the event in Analytics and updates the user's history in Firestore.
+3.  **Abstraction:** The presentation layer remains agnostic of the backend implementation, focusing only on the data it receives.
+
+### Key Benefits
+* **Structural Clarity:** Improves architectural readability by centralizing all analytics and insights logic in one place.
+* **Low Coupling:** Changes in the Firebase SDK or a transition to a different cloud provider only require updates within the Facade, leaving the UI untouched.
+* **Development Efficiency:** Simplifies the developer experience by providing a clean, ready-to-use API for complex data-driven features.
+
+### Facade Architecture Mapping
+| Requirement | Facade Method | Internal Orchestration |
+| :--- | :--- | :--- |
+| **Track Interaction** | `facade.trackSearch(route)` | Logs to Firebase Analytics + Updates Firestore Recents |
+| **Business Metrics** | `facade.getPeakHourStats()` | Triggers Cloud Function `getAggregatedInsights` |
+| **Smart Features** | `facade.getSuggestions()` | Fetches processed results from the `aggregated_insights` collection |
+
+
+---
 
 #### 3.4.2 Design patterns in Kotlin
 ##### 3.4.2.1 Andrés Neira - Repository pattern
