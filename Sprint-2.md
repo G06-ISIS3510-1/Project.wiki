@@ -148,6 +148,7 @@ Overall, this approach improves maintainability, scalability, and testability. C
 
 ##### 3.4.1.2 Jorge Bustamante - Observer pattern
 <img width="1081" alt="observer_pattern" src="https://github.com/user-attachments/assets/0f7b2d5c-b90b-4695-ba66-fa00e9702971" />
+(It’s a bit of a deep dive, please feel free to zoom in for a closer look)
 
 I used the Observer pattern in the payments feature because the payment result is not known immediately after the user interacts with Mercado Pago. Even if Mercado Pago redirects the app to a success, pending, or failure URL, that redirect is not the final source of truth. The real confirmed result comes later from the backend, after Mercado Pago sends webhook events and the backend updates Firestore. Because of that, the frontend needs a way to react automatically whenever the payment state changes in the database.
 
