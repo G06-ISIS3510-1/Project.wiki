@@ -264,12 +264,11 @@ Kotlin implemented features:
 | id | Feature | View | Description | Requirements met |
 |----|--------|------|------------|------------------|
 | 1 | User Authentication | LoginView / Onboarding | Allows users to securely authenticate using institutional login and maintain session persistence. | e. User authentication |
-| 2 | Role-Based Behavior & Switch | Profile / Settings Screen | Enables users to dynamically switch between passenger and driver roles, adapting system behavior accordingly. | e. User authentication |
-| 3 | Maps & Geocoding API Integration | Create Ride / Active Ride / Search | Uses external map services to display routes, calculate distances, and convert addresses into coordinates. | f. External services |
-| 4 | Origin Autocomplete | Create Ride Screen | Uses device GPS to automatically suggest the current location as ride origin when publishing a ride. | a. Sensor-based functionality |
-| 5 | Habit-Based Notifications | Notification System | Sends notifications based on user behavior patterns and usage times to improve engagement. | b. Type 2 functionality |
-| 6 | Driver Reliability Score & Penalties | Profile Screen / Ride Cards | Computes a backend-driven reliability score for drivers based on completed rides and late cancellations, applying penalties and rewards. | d. Smart feature |
-| 7 | Context-Aware Dark Mode (Time-Based) | App Theme / Global UI | Automatically adjusts the app theme based on time of day to improve user experience and accessibility. | c. Context-aware functionality |
+| 2 | Maps & Geocoding API Integration | Create Ride / Active Ride / Search | Uses external map services to display routes, calculate distances, and convert addresses into coordinates. | f. External services |
+| 3 | Origin Autocomplete | Create Ride Screen | Uses device GPS to automatically suggest the current location as ride origin when publishing a ride. | a. Sensor-based functionality |
+| 4 | Habit-Based Notifications | Notification System | Sends notifications based on user behavior patterns and usage times to improve engagement. | b. Type 2 functionality |
+| 5 | Driver Reliability Score & Penalties | Profile Screen / Ride Cards | Computes a backend-driven reliability score for drivers based on completed rides and late cancellations, applying penalties and rewards. | d. Smart feature |
+| 6 | Context-Aware Dark Mode (Time-Based) | App Theme / Global UI | Automatically adjusts the app theme based on time of day to improve user experience and accessibility. | c. Context-aware functionality |
 
 ---
 ### 4.2 Mapping Between Required Functionalities and Implemented Features
