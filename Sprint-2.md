@@ -76,7 +76,7 @@ This separation allows us to isolate UI logic, business logic, and data access r
 
 The architectural Style used was inspired by Layered Architecture in Clean Architecture
 
-![Architecture diagram](https://github.com/user-attachments/assets/3be692b7-5678-4a0d-9348-b36d8ab5643a)
+<img width="3300" alt="General arch" src="https://github.com/user-attachments/assets/bc98ed22-9200-4131-8f90-83acf4d39754" />
 
 #### Rationale
 
