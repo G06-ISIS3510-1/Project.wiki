@@ -80,15 +80,20 @@ The architectural Style used was inspired by Layered Architecture in Clean Archi
 
 #### Rationale
 
-Wheels follows a **client-cloud architecture**.  
-The mobile app is developed in Flutter and Kotlin and communicates with cloud-based backend services. Firebase is used to simplify backend operations such as authentication, database access, cloud functions, notifications, and analytics integration. Other third party services like Mercado Pago facilitates the payment processes, and maps in future sprints will be implemented to present navigation in a smooth way. 
+This diagram represents the architecture of the Wheels app following a clean architecture approach, where responsibilities are clearly separated into layers to improve maintainability and scalability. 
 
-This architecture was selected because:
-- it accelerates development,
-- reduces backend complexity,
-- supports mobile scalability,
-- and allows seamless integration with authentication, payments, notifications, and analytics services.
+- The presentation layer handles user interaction.
+- The domain layer contains the core business logic. T
+- The data layer manages communication with external services and data sources. 
 
+This separation ensures that changes in the UI or backend services do not directly affect the core logic of the application.
+
+The mobile app, developed using Flutter and Kotlin, communicates with cloud-based backend services through the data layer. 
+
+- Firebase is used as the main backend solution, providing services such as authentication, database management (Cloud Firestore), and support for notifications and analytics, which simplifies development by avoiding the need to build a custom backend. 
+- Third-party platforms like Mercado Pago are integrated for handling payments, while map services are planned for future integration to support route visualization and navigation features.
+
+This architecture was selected because it accelerates development by leveraging managed services, reduces backend complexity by outsourcing infrastructure concerns to Firebase, supports scalability as the number of users grows, and enables seamless integration of key functionalities such as authentication, payments, notifications, and analytics, all while maintaining a clean and modular structure.
 
 ### 3.2 Low-level Architecture Diagram
 
