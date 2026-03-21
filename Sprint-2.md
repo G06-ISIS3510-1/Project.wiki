@@ -189,41 +189,24 @@ The following tactics support important quality attributes:
 
 ## 4. Implemented Features
 
-The following features were implemented in Sprint 2.
-
-### 4.1 Authentication Features
-- Institutional login
-- Session persistence
-- New device detection
-- Security alerts
-- Role-based behavior
-- Passenger/Driver switch
-
-### 4.1.2 Sensor-Based Features
-- GPS ride tracking
-- Origin autocomplete when publishing a ride
-- Detection of relevant places such as home or university
-
-### 4.1.3 Type 2 Features
-- Search and ranking by relevance
-- Cancellation/confirmation reminders
-- Notifications at habitual usage hours
-
-### 4.1.4 Context-Aware Features
-- Low-battery tracking mode
-- Payment flow handling during internet loss
-- Session recovery and continuity after app closure or device changes
-
-### 4.1.5 Smart Features
-- Intelligent ranking of ride results
-- Reliability score and penalties
-- Badges and rewards for frequent drivers
-
-### 4.1.6 External Services
-- Maps / geocoding API
-- Payment gateway
-- Push notification service
-
+| id | Feature | View | Description | Requirements met |
+|----|--------|------|------------|------------------|
+| 1 | User Authentication | Found in LoginView and onboarding flow | Allows users to securely authenticate using institutional login, manage sessions, detect new devices, and receive security alerts. Includes role-based behavior and dynamic switching between passenger and driver modes, enabling flexible usage of the platform. | e. User authentication |
+| 2 | GPS Ride Tracking | Active Ride Management Screen | Tracks the driver’s and ride’s real-time location using the device GPS during an active trip. Improves visibility, coordination, and safety for both drivers and passengers. | a. Sensor-based functionality |
+| 3 | Origin Autocomplete | Create Ride Screen | Automatically detects and suggests the user’s current location as the ride origin when publishing a ride, reducing friction and improving usability. | a. Sensor-based functionality |
+| 4 | Relevant Place Detection | Create Ride / Home Screen | Detects meaningful locations such as home or university based on user behavior and location history to provide faster ride setup and suggestions. | a. Sensor-based functionality |
+| 5 | Search & Ranking of Rides | Find/Search Ride Screen | Allows users to search for rides and rank them by relevance based on filters such as location, price, time, and user preferences. Helps users quickly find suitable rides. | b. Type 2 functionality |
+| 6 | Cancellation & Confirmation Reminders | Notifications / Booking Flow | Sends reminders to users about upcoming rides, confirmations, or cancellations to reduce no-shows and improve coordination. | b. Type 2 functionality |
+| 7 | Habit-Based Notifications | Notification System | Sends notifications during hours when the user typically uses the app, increasing engagement and improving the likelihood of successful ride matching. | b. Type 2 functionality |
+| 8 | Low Battery Tracking Mode | Active Ride Management Screen | Adjusts GPS tracking behavior when the device battery is low, reducing energy consumption while maintaining essential ride visibility. | c. Context-aware functionality |
+| 9 | Payment Handling under Connectivity Loss | Payment Flow | Ensures that payment processes remain consistent and recoverable in case of unstable internet connection, preventing transaction failures or inconsistencies. | c. Context-aware functionality |
+| 10 | Session Recovery & Continuity | App Startup / Resume Flow | Restores user session and ongoing ride state after app closure or device change, ensuring continuity of the experience. | c. Context-aware functionality |
+| 11 | Intelligent Ride Ranking | Search Results Screen | Uses user behavior and contextual data to prioritize and rank ride options, improving decision-making and reducing search effort. | d. Smart feature |
+| 12 | Driver Reliability Score & Penalties | Profile Screen / Ride Cards | Computes a reliability score for drivers based on completed rides and late cancellations using backend logic. Applies penalties and rewards to encourage fair and responsible behavior. | d. Smart feature |
+| 13 | Badges & Rewards System | Profile Screen | Assigns badges and rewards to frequent and reliable drivers, incentivizing good behavior and increasing trust in the platform. | d. Smart feature |
+| 14 | Maps & Geocoding Integration | Create Ride / Active Ride / Search | Uses external map services to display routes, calculate distances, and convert addresses into coordinates for ride creation and tracking. | f. External services |
+| 15 | Payment Gateway Integration | Payment Flow | Integrates an external payment system to handle ride payments, ensuring secure and reliable transactions between users. | f. External services |
+| 16 | Push Notification Service | Notification System | Uses external notification services to send real-time updates about bookings, ride status, and reminders. | f. External services |
 ---
 
 ## 4.2 Mapping Between Required Functionalities and Implemented Features
