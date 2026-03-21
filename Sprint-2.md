@@ -128,8 +128,16 @@ This modular approach improves:
 
 
 ### 3.4 Design Patterns Used
-The following design patterns were implemented:
-#### 3.4.1 Flutter
+
+To keep the application consistent and easy to maintain across platforms, we followed a shared high-level approach based on **clean architecture combined with a feature-based structure**. The development was divided between Kotlin and Flutter, aiming to provide the same core functionalities on both platforms. When platform-specific differences appeared, we selected design patterns that reduce coupling, improve testability, and make future changes safer and easier to implement.
+
+To accelerate development and ensure reliability, we rely on third-party managed services. In particular, Firebase is used to handle key backend functionalities such as authentication, database management (Firestore), storage, and analytics through well-established and scalable SDKs. This allows the team to focus on building the core features of the app rather than managing infrastructure.
+
+Wuth this approach, the mobile clients focus on user interaction and core logic, while Firebase supports identity, data management, and analytics, resulting in a clean separation of responsibilities and a solid foundation for future growth.
+
+Each diagram includes its rationale, showing how the clients handle the UI while Firebase manages authentication, data, and analytics, ensuring clear separation, consistency, and scalability.
+
+#### 3.4.1 Design patterns in Flutter
 ##### 3.4.1.1 Martín Del Gordo - Provider pattern
 <img width="1081" alt="provider_pattern" src="https://github.com/user-attachments/assets/b4458a8d-c9a0-48e7-bc47-f5402ec9a3a8" />
 
