@@ -16,9 +16,9 @@ In this sprint, we implemented the following business questions selected from Sp
 
 | № | Business question | Type | Implementation View | Responsible |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Q4. Which time is the user using the app more frequently? | Type 2 | Analytics Dashboard, App | Martín |
-| 2 | Q6. How frequently does a user cancels his/her rides? | Type 2 | Analytics Dashboard, App | Andrés |
-| 3 | Q1. How many new users our app has each week? | Type 1 | Analytics Dashboard |Jorge|
+| 1 | Q1. How many new users our app has each week? | Type 1 | Analytics Dashboard |Jorge|
+| 2 | Q4. Which time is the user using the app more frequently? | Type 2 | Analytics Dashboard, App | Martín |
+| 3 | Q6. How frequently does a user cancels his/her rides? | Type 2 | Analytics Dashboard, App | Andrés |
 | 4 | Q10. What percentage of users use the rating system after a ride? | Type 3| Analytics Dashboard | Mauricio |
 | 5 | Q12. Which drivers complete the most amount of rides? | Type 4 | Analytics Dashboard ||
 | 6 | Q13. Which are the most frequent destinations of a user? | Type * (2 and 4) | Analytics Dashboard ||
@@ -223,7 +223,7 @@ Our team prioritized an equitable distribution of work; however, because many ta
 
 | Member | Contributions table |
 | :--- | :--- | 
-| Mauricio | • Implemented the Login and Users View <br> • Designed the general architecture diagram <br> • etc <br> |
+| Mauricio | • Implemented the Quick Payment, Profile, Trust & Fairness and Reviews & Ratings Views in Kotlin <br> • Designed the General Architecture Diagram and edited the ethics video. <br> • Implemented the Observer pattern in Kotlin in the feature of Time Usage. <br> • Implemented the Dark mode (Context (c) feature)) and time usage feature (Type 2 (b)) feature. <br> • Implemented the “Q10. What percentage of users use the rating system after a ride?” BQ. <br> |
 
 ---
 
