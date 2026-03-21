@@ -79,8 +79,6 @@ The architectural Style used was inspired by:
 - **Feature-Based Modularization**
 - **Layered Architecture inspired by Clean Architecture**
 
-### 3.2 Low-level Architecture Diagram
-
 ![Architecture diagram](https://github.com/user-attachments/assets/3be692b7-5678-4a0d-9348-b36d8ab5643a)
 
 #### Rationale
@@ -94,9 +92,8 @@ This architecture was selected because:
 - supports mobile scalability,
 - and allows seamless integration with authentication, payments, notifications, and analytics services.
 
----
 
-### 3.3 Components Diagram
+### 3.2 Low-level Architecture Diagram
 
 ![Components diagram](https://github.com/user-attachments/assets/359cecfb-91ef-4db2-bb21-ec80690a16d8)
 
@@ -119,6 +116,11 @@ This modular approach improves:
 - team collaboration,
 - feature isolation,
 - and future extensibility.
+
+---
+
+### 3.3 Components Diagram
+
 
 ---
 
