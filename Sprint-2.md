@@ -249,7 +249,7 @@ Kotlin implemented features:
 | 7 | Context-Aware Dark Mode (Time-Based) | App Theme / Global UI | Automatically adjusts the app theme based on time of day to improve user experience and accessibility. | c. Context-aware functionality |
 
 ---
-## 4.2 Mapping Between Required Functionalities and Implemented Features
+### 4.2 Mapping Between Required Functionalities and Implemented Features
 
 The deliverable requires at least one implemented functionality per platform for: sensor usage, type 2 question support, context-aware behavior, smart feature, authentication, and external service. :contentReference[oaicite:3]{index=3}
 
