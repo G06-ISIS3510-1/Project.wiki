@@ -192,7 +192,7 @@ The system separates raw operational data, aggregated metrics, and derived score
 From an architectural perspective, this design combines the Repository pattern on the client side with an event-driven (Observer-like) model in the backend. The repository hides Firebase-specific details and exposes stable operations to the ViewModels, while Cloud Functions react to system events and enforce business rules centrally. This approach ensures consistency, prevents client-side manipulation, and supports future extensions such as additional metrics, penalties, or more advanced scoring strategies.
 
 ##### 3.4.2.2 Samara Martínez - Adapter pattern
-<img width="1380" height="1305" alt="image" src="https://github.com/user-attachments/assets/71074daa-9491-46c2-9826-531ca41345a3" />
+<img width="1380" alt="image" src="https://github.com/user-attachments/assets/71074daa-9491-46c2-9826-531ca41345a3" />
 
 The implemented design follows the Adapter pattern for the maps and geocoding feature. This pattern decouples the rides feature from the specific implementation details of the external Google Maps API, ensuring that the application does not directly depend on provider-specific request formats, response structures, or method names. Instead, the RideFeature interacts with the abstract interface IGeocodingService, which acts as an intermediary between the application logic and the external geocoding provider.
 
@@ -201,6 +201,12 @@ In this implementation, the GoogleMapsAdapter is responsible for translating the
 The Adapter pattern also improves flexibility in the architecture. Since the rides feature depends only on the IGeocodingService interface, the external provider can be replaced in the future without requiring changes in the presentation or business layers. For example, the system could later incorporate another provider such as Mapbox or Here Maps by implementing a new adapter that conforms to the same interface. This reduces coupling and makes the integration easier to extend and maintain over time.
 
 Overall, this approach improves maintainability, scalability, and testability. Changes in the Google Maps API or in the response formats can be isolated within the adapter layer without affecting the rest of the application. At the same time, the abstraction provided by the interface makes it easier to test the rides feature using mocks or alternative implementations, while keeping a clear separation between business logic and external service integration.
+
+##### 3.4.2.3 Mauricio Urrego - Observer pattern
+
+<img width="1012" alt="Design Pattern" src="https://github.com/user-attachments/assets/97d7236a-77a1-4ae0-9898-75eda2c3d434" />
+
+
 
 ---
 
