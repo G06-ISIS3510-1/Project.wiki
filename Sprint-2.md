@@ -83,7 +83,7 @@ The architectural Style used was inspired by Layered Architecture in Clean Archi
 This diagram represents the architecture of the Wheels app following a clean architecture approach, where responsibilities are clearly separated into layers to improve maintainability and scalability. 
 
 - The presentation layer handles user interaction.
-- The domain layer contains the core business logic. T
+- The domain layer contains the core business logic.
 - The data layer manages communication with external services and data sources. 
 
 This separation ensures that changes in the UI or backend services do not directly affect the core logic of the application.
