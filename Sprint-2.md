@@ -119,8 +119,23 @@ This modular approach improves:
 ---
 
 ### 3.3 Components Diagram
+<img width="1501" height="1254" alt="Captura de pantalla 2026-03-20 223217" src="https://github.com/user-attachments/assets/ef0c8718-f04d-4821-a260-98fdecb44cd2" />
 
+Rationale
+The Wheels Components Diagram illustrates the modular organization of the system and how the mobile client functionalities integrate with cloud services and external providers. This design is based on the following architectural pillars:
 
+- Modular Decoupling via Interfaces: The mobile application is partitioned into independent logical components (Authentication, Rides, Payments, etc.). Each component exposes provided interfaces (such as Login, Search, Book) that define user entry points, while relying on required interfaces to communicate with the backend. This ensures that business logic remains isolated from infrastructure concerns.
+
+- Firebase Ecosystem Integration: The architecture leverages a dependency model toward managed services to accelerate development and guarantee high availability:
+ - Auth & Cloud Firestore: Manage identity and real-time data persistence.
+ - Cloud Functions: Act as the serverless logic engine, processing asynchronous events such as payment validation or reliability score calculations.
+ - Firebase Analytics: Centralizes event ingestion to feed the data pipeline described in previous sections.
+
+- External Services Abstraction: The system delegates specialized tasks to third-party platforms via specific connectors:
+ - Maps / Geocoding: Handles route management and geospatial positioning.
+ - Payment Gateway (Mercado Pago): Processes secure financial transactions, ensuring PCI-DSS compliance without increasing the complexity of the app's core.
+
+- Scalability & Maintainability: By separating components by responsibility (Single Responsibility Principle at the component level), it is possible to update or replace the logic of a single module (e.g., switching map providers or the analytics engine) with minimal impact on the rest of the mobile ecosystem.
 ---
 
 
