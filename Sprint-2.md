@@ -148,7 +148,9 @@ Overall, this approach improves maintainability, scalability, and testability. C
 
 ##### 3.4.1.2 Jorge Bustamante - Observer pattern
 <img width="1081" alt="observer_pattern" src="https://github.com/user-attachments/assets/0f7b2d5c-b90b-4695-ba66-fa00e9702971" />
+
 (It’s a bit of a deep dive, please feel free to zoom in for a closer look)
+
 
 I used the Observer pattern in the payments feature because the payment result is not known immediately after the user interacts with Mercado Pago. Even if Mercado Pago redirects the app to a success, pending, or failure URL, that redirect is not the final source of truth. The real confirmed result comes later from the backend, after Mercado Pago sends webhook events and the backend updates Firestore. Because of that, the frontend needs a way to react automatically whenever the payment state changes in the database.
 
@@ -207,6 +209,9 @@ Overall, this approach improves maintainability, scalability, and testability. C
 
 <img width="1012" alt="Design Pattern" src="https://github.com/user-attachments/assets/97d7236a-77a1-4ae0-9898-75eda2c3d434" />
 
+We used the Observer pattern for the Peak Usage Time feature, which aims to identify when users most frequently open the app and use that information to improve engagement. Every time the user opens the app, an `AppOpened` event is published through the `EventBus`. Multiple subscribers react to this same event: `UsageTracker` records the hour and updates the preferred usage time, `AnalyticsObserver` sends the data to the analytics backend for dashboard visualization, and `NotificationObserver` uses the computed preferred hour to schedule a daily notification. This allows the system to both track behavior and act on it without duplicating logic or tightly coupling components.
+
+This pattern is especially suitable for this feature because a single user action (opening the app) needs to trigger multiple independent processes: data collection, analytics reporting, and user re-engagement through notifications. By using the Observer pattern, we ensure that each responsibility is handled by a separate component, making the implementation cleaner and easier to extend. For example, if we later want to add another behavior—like suggesting rides at peak hours—we can simply introduce a new subscriber without modifying the existing system.
 
 
 ---
