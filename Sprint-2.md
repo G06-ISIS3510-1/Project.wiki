@@ -150,6 +150,16 @@ The Provider pattern also enables a reactive data flow within the application. W
 
 Overall, this approach improves maintainability, scalability, and testability. Changes to data sources or business rules can be implemented within the service layer without affecting the UI, and additional features—such as personalized notifications based on engagement patterns—can be integrated seamlessly on top of the existing architecture.
 
+---
+
+#### 3.4.2 Design patterns in Kotlin
+##### 3.4.2.1 Andrés Neira - Repository pattern
+<img width="1671" height="1430" alt="driver_trust_repository" src="https://github.com/user-attachments/assets/f4236b9c-19e6-4168-adf1-892c6ec47c1b" />
+This feature implements a driver reliability scoring system using a backend-driven, event-based architecture. The Android application does not calculate the score directly; instead, it interacts with Firebase through a repository layer that abstracts data access and exposes reactive streams to the UI.
+
+All business logic related to trust and reliability is executed in Firebase using Cloud Functions. These functions listen to relevant system events, such as ride completion or ride cancellation, and update aggregated trust metrics accordingly. Based on these metrics, the system recalculates the driver’s reliability score and persists it in a dedicated collection.
+
+The architecture separates raw operational data (rides and bookings), aggregated metrics (trustMetrics), and derived values (trustScores), allowing the scoring logic to evolve independently without affecting stored data. This design ensures consistency, prevents client-side manipulation, and enables scalable and maintainable evolution of the trust system over time.
 
 ---
 
