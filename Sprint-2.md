@@ -30,7 +30,7 @@ In this sprint, we implemented the following business questions selected from Sp
 
 The analytics pipeline was designed to capture mobile events, transform them into useful behavioral information, and support the implemented business questions.
 
-## 2.1 Pipeline Overview
+### 2.1 Pipeline Overview
 The analytics pipeline is designed to capture high-impact mobile events, transforming raw user behavior into actionable insights that power the app’s smart features. 
 
 The architecture follows a streamlined **6-stage flow**:
@@ -48,7 +48,7 @@ The architecture follows a streamlined **6-stage flow**:
 
 <img alt="image" src="https://github.com/user-attachments/assets/9973e564-da42-4d7a-8de5-d450eea51e4e" />
 
-## 2.3 Pipeline Rationale
+### 2.3 Pipeline Rationale
 
 The architecture was chosen to bridge the gap between **raw operational data** and **intelligent user experience**. By decoupling the capture, processing, and delivery phases, we achieve three key objectives:
 
@@ -159,17 +159,18 @@ I used this approach in the payments feature because payments are asynchronous b
 
 The **Facade Pattern** is implemented to manage the complexity of the **Analytics Pipeline**, acting as a unified interface between the frontend and the multiple cloud services involved.
 
-### Rationale
+**Rationale**
+
 The analytics infrastructure is inherently complex, involving diverse services such as Cloud Firestore for data persistence, Cloud Functions for data transformation, and Firebase Analytics for event logging. Without a facade, the UI components would need to handle multiple SDKs and asynchronous logic simultaneously. By introducing the `AnalyticsFacade`, we provide a **single entry point** that hides this underlying complexity and exposes a simplified, semantic API to the rest of the application.
 
-### Implementation Strategy
+**Implementation Strategy**
 The architecture encapsulates the interaction logic within a dedicated service layer:
 
 1.  **Unified API:** UI components interact with high-level methods like `getSmartRecommendations()` or `trackUserBehavior()` instead of writing raw database queries.
 2.  **Orchestration:** The Facade class handles the internal orchestration—for instance, when tracking a search, it simultaneously logs the event in Analytics and updates the user's history in Firestore.
 3.  **Abstraction:** The presentation layer remains agnostic of the backend implementation, focusing only on the data it receives.
 
-### Key Benefits
+**Key Benefits**
 * **Structural Clarity:** Improves architectural readability by centralizing all analytics and insights logic in one place.
 * **Low Coupling:** Changes in the Firebase SDK or a transition to a different cloud provider only require updates within the Facade, leaving the UI untouched.
 * **Development Efficiency:** Simplifies the developer experience by providing a clean, ready-to-use API for complex data-driven features.
