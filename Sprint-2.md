@@ -186,28 +186,32 @@ The following tactics support important quality attributes:
 
 ## 4. Implemented Features
 
+Flutter implemented features:
+
 | id | Feature | View | Description | Requirements met |
 |----|--------|------|------------|------------------|
-| 1 | User Authentication | Found in LoginView and onboarding flow | Allows users to securely authenticate using institutional login and manage persistent sessions across devices. | e. User authentication |
-| 2 | Role-Based Behavior & Switch | Profile / Settings Screen | Enables users to dynamically switch between passenger and driver roles within the app, allowing flexible interaction with the platform without requiring multiple accounts. | e. User authentication |
-| 3 | Security Alerts for New Devices | Authentication / Notification System | Detects logins from new devices and notifies users with security alerts, improving account protection and user trust. | e. User authentication |
-| 4 | GPS Ride Tracking | Active Ride Management Screen | Tracks the driver’s and ride’s real-time location using the device GPS during an active trip. Improves visibility, coordination, and safety for both drivers and passengers. | a. Sensor-based functionality |
-| 5 | Origin Autocomplete | Create Ride Screen | Automatically detects and suggests the user’s current location as the ride origin when publishing a ride, reducing friction and improving usability. | a. Sensor-based functionality |
-| 6 | Relevant Place Detection | Create Ride / Home Screen | Detects meaningful locations such as home or university based on user behavior and location history to provide faster ride setup and suggestions. | a. Sensor-based functionality |
-| 7 | Search & Ranking of Rides | Find/Search Ride Screen | Allows users to search for rides and rank them by relevance based on filters such as location, price, time, and user preferences. Helps users quickly find suitable rides. | b. Type 2 functionality |
-| 8 | Cancellation & Confirmation Reminders | Notifications / Booking Flow | Sends reminders to users about upcoming rides, confirmations, or cancellations to reduce no-shows and improve coordination. | b. Type 2 functionality |
-| 9 | Habit-Based Notifications | Notification System | Sends notifications during hours when the user typically uses the app, increasing engagement and improving the likelihood of successful ride matching. | b. Type 2 functionality |
-| 10 | Low Battery Tracking Mode | Active Ride Management Screen | Adjusts GPS tracking behavior when the device battery is low, reducing energy consumption while maintaining essential ride visibility. | c. Context-aware functionality |
-| 11 | Payment Handling under Connectivity Loss | Payment Flow | Ensures that payment processes remain consistent and recoverable in case of unstable internet connection, preventing transaction failures or inconsistencies. | c. Context-aware functionality |
-| 12 | Session Recovery & Continuity | App Startup / Resume Flow | Restores user session and ongoing ride state after app closure or device change, ensuring continuity of the experience. | c. Context-aware functionality |
-| 13 | Intelligent Ride Ranking | Search Results Screen | Uses user behavior and contextual data to prioritize and rank ride options, improving decision-making and reducing search effort. | d. Smart feature |
-| 14 | Driver Reliability Score & Penalties | Profile Screen / Ride Cards | Computes a reliability score for drivers based on completed rides and late cancellations using backend logic. Applies penalties and rewards to encourage fair and responsible behavior. | d. Smart feature |
-| 15 | Badges & Rewards System | Profile Screen | Assigns badges and rewards to frequent and reliable drivers, incentivizing good behavior and increasing trust in the platform. | d. Smart feature |
-| 16 | Maps & Geocoding Integration | Create Ride / Active Ride / Search | Uses external map services to display routes, calculate distances, and convert addresses into coordinates for ride creation and tracking. | f. External services |
-| 17 | Payment Gateway Integration | Payment Flow | Integrates an external payment system to handle ride payments, ensuring secure and reliable transactions between users. | f. External services |
-| 18 | Push Notification Service | Notification System | Uses external notification services to send real-time updates about bookings, ride status, and reminders. | f. External services |
+| 1 | User Authentication | LoginView / Onboarding | Allows users to securely authenticate using institutional login and manage persistent sessions. | e. User authentication |
+| 2 | Role-Based Behavior & Switch | Profile / Settings Screen | Enables users to switch between passenger and driver roles dynamically, adapting the app behavior accordingly. | e. User authentication |
+| 3 | Payment Gateway Integration | Payment Flow | Integrates an external payment system to process ride payments securely between users. | f. External services |
+| 4 | Origin Autocomplete | Create Ride Screen | Uses device location to automatically suggest the current origin when publishing a ride, reducing user effort. | a. Sensor-based functionality |
+| 5 | Habit-Based Notifications | Notification System | Sends notifications based on user usage patterns, increasing engagement and improving ride matching probability. | b. Type 2 functionality |
+| 6 | Intelligent Ride Ranking | Search Results Screen | Ranks ride results based on user behavior and contextual relevance, improving decision-making efficiency. | d. Smart feature |
+| 7 | Context-Aware Dark Mode (Time-Based) | App Theme / Global UI | Automatically switches between light and dark mode depending on the time of day, improving usability and comfort. | c. Context-aware functionality |
+
 ---
 
+Kotlin implemented features:
+| id | Feature | View | Description | Requirements met |
+|----|--------|------|------------|------------------|
+| 1 | User Authentication | LoginView / Onboarding | Allows users to securely authenticate using institutional login and maintain session persistence. | e. User authentication |
+| 2 | Role-Based Behavior & Switch | Profile / Settings Screen | Enables users to dynamically switch between passenger and driver roles, adapting system behavior accordingly. | e. User authentication |
+| 3 | Maps & Geocoding API Integration | Create Ride / Active Ride / Search | Uses external map services to display routes, calculate distances, and convert addresses into coordinates. | f. External services |
+| 4 | Origin Autocomplete | Create Ride Screen | Uses device GPS to automatically suggest the current location as ride origin when publishing a ride. | a. Sensor-based functionality |
+| 5 | Habit-Based Notifications | Notification System | Sends notifications based on user behavior patterns and usage times to improve engagement. | b. Type 2 functionality |
+| 6 | Driver Reliability Score & Penalties | Profile Screen / Ride Cards | Computes a backend-driven reliability score for drivers based on completed rides and late cancellations, applying penalties and rewards. | d. Smart feature |
+| 7 | Context-Aware Dark Mode (Time-Based) | App Theme / Global UI | Automatically adjusts the app theme based on time of day to improve user experience and accessibility. | c. Context-aware functionality |
+
+---
 ## 4.2 Mapping Between Required Functionalities and Implemented Features
 
 The deliverable requires at least one implemented functionality per platform for: sensor usage, type 2 question support, context-aware behavior, smart feature, authentication, and external service. :contentReference[oaicite:3]{index=3}
