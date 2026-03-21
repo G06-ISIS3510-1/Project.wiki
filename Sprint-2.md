@@ -126,7 +126,17 @@ This modular approach improves:
 
 
 ### 3.4 Design Patterns Used
-The following design patterns were implemented where appropriate:
+The following design patterns were implemented:
+#### 3.4.1 Flutter
+##### 3.4.1.1 Martín Del Gordo - Provider pattern
+
+The implemented design follows the Provider pattern using Riverpod as the state management solution for the analytics feature. This pattern decouples the presentation layer from the data and business logic, ensuring that UI components do not directly interact with Firebase services. Instead, the AdminDashboard consumes reactive providers such as `adminUsersProvider` and `engagementSummaryProvider`, which act as intermediaries between the interface and the data source.
+
+In this implementation, providers are responsible for exposing reactive state derived from Firestore, while the core business logic is encapsulated in the `EngagementService`. This service handles tasks such as tracking user activity, computing engagement metrics over the last 30 days, and preparing the data used for visualization. By centralizing this logic, the system avoids duplicating responsibilities across the UI and maintains a clear separation of concerns.
+
+The Provider pattern also enables a reactive data flow within the application. When changes occur in Firestore, the corresponding providers emit updated state, triggering automatic UI rebuilds. This allows components like the admin analytics dashboard and its bar chart to stay synchronized with real-time data without manual refresh logic.
+
+Overall, this approach improves maintainability, scalability, and testability. Changes to data sources or business rules can be implemented within the service layer without affecting the UI, and additional features—such as personalized notifications based on engagement patterns—can be integrated seamlessly on top of the existing architecture.
 
 
 ---
