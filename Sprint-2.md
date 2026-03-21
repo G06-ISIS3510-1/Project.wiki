@@ -154,7 +154,7 @@ Overall, this approach improves maintainability, scalability, and testability. C
 
 #### 3.4.2 Design patterns in Kotlin
 ##### 3.4.2.1 Andrés Neira - Repository pattern
-<img width="1671" height="1430" alt="driver_trust_repository" src="https://github.com/user-attachments/assets/f4236b9c-19e6-4168-adf1-892c6ec47c1b" />
+<img src="https://github.com/user-attachments/assets/f4236b9c-19e6-4168-adf1-892c6ec47c1b" width="100%" />
 This feature implements a driver reliability scoring system using a backend-driven, event-based architecture. The Android application does not calculate the score directly; instead, it interacts with Firebase through a repository layer that abstracts data access and exposes reactive streams to the UI.
 
 All business logic related to trust and reliability is executed in Firebase using Cloud Functions. These functions listen to relevant system events, such as ride completion or ride cancellation, and update aggregated trust metrics accordingly. Based on these metrics, the system recalculates the driver’s reliability score and persists it in a dedicated collection.
