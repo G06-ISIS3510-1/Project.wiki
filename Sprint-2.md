@@ -248,6 +248,7 @@ Our team prioritized an equitable distribution of work; however, because many ta
 | Member | Contributions table |
 | :--- | :--- | 
 | Mauricio | • Implemented the Quick Payment, Profile, Trust & Fairness and Reviews & Ratings Views in Kotlin <br> • Designed the General Architecture Diagram and edited the ethics video. <br> • Implemented the Observer pattern in Kotlin in the feature of Time Usage. <br> • Implemented the Dark mode (Context (c) feature)) and time usage feature (Type 2 (b)) feature. <br> • Implemented the “Q10. What percentage of users use the rating system after a ride?” BQ. <br> |
+| Raul| • Implemented the Quick Payment, Profile, Trust & Fairness and Reviews & Ratings Views in Kotlin <br> • Designed the General Architecture Diagram and edited the ethics video. <br> • Implemented the Observer pattern in Kotlin in the feature of Time Usage. <br> • Implemented the Dark mode (Context (c) feature)) and time usage feature (Type 2 (b)) feature. <br> • Implemented the “Q10. What percentage of users use the rating system after a ride?” BQ. <br> |
 
 ---
 
