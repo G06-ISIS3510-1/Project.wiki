@@ -155,8 +155,7 @@ That is why the app subscribes to Firestore payment updates through `snapshots()
 
 I used this approach in the payments feature because payments are asynchronous by nature and require backend validation. The Observer pattern fits very well here: it keeps the UI synchronized with real payment confirmation, reduces manual refresh logic, and ensures the app reflects the final backend-approved status. In short, it improves reliability, user experience, and architectural clarity by separating payment processing from payment state observation.
 
----
-## 3.4.1.2 Raúl - Facade Design Pattern
+#####  3.4.1.2 Raúl - Facade Design Pattern
 
 The **Facade Pattern** is implemented to manage the complexity of the **Analytics Pipeline**, acting as a unified interface between the frontend and the multiple cloud services involved.
 
