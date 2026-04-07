@@ -46,16 +46,34 @@ The architecture follows a streamlined **6-stage flow**:
 
 ### 2.2 Analytics Pipeline Diagram
 
-<img alt="image" src="https://github.com/user-attachments/assets/9973e564-da42-4d7a-8de5-d450eea51e4e" />
+<img width="1024" height="559" alt="image" src="https://github.com/user-attachments/assets/55a9ba7d-449b-42b1-a232-fdeb921883a5" />
 
 ### 2.3 Pipeline Rationale
 
-The architecture was chosen to bridge the gap between **raw operational data** and **intelligent user experience**. By decoupling the capture, processing, and delivery phases, we achieve three key objectives:
+The architecture was chosen to bridge the gap between **raw operational data** and **actionable business intelligence**. By decoupling the storage, transformation, and visualization phases, we achieve three key objectives:
 
-* **Scalability:** The serverless stack (Firebase + Cloud Functions) handles growth without infrastructure overhead.
-* **Context-Awareness:** Processing logs into "Insights" allows the app to adapt to user behavior (e.g., suggesting rides during peak hours).
-* **Efficiency:** The linear flow ensures that analytics remain integrated with the app's core journey without compromising performance.
+* **Automated Extraction:** Using a **Power Query extension**, data is pulled directly from **Cloud Firestore**, eliminating manual exports and ensuring data consistency.
+* **Efficient Transformation:** **Power Query** acts as the processing engine, filtering and cleaning raw event logs into structured datasets optimized for analysis.
+* **Seamless Visualization:** The processed data is pushed to **Looker Studio**, allowing for real-time monitoring of usage metrics and behavior insights through dynamic dashboards.
 
+## Execution Flow
+
+1.  **Data Ingestion:** User interactions (searches, bookings) are stored as raw documents in **Cloud Firestore**.
+2.  **Extraction:** The **Power Query extension** connects to Firestore to retrieve the required collections.
+3.  **Transformation:** Data is filtered and shaped within **Power Query** to isolate key metrics like top routes and peak hours.
+4.  **Loading:** The refined dataset is connected to **Looker Studio**.
+5.  **Visualization:** Final dashboards display aggregated insights and behavior metrics for stakeholders.
+
+
+## Key Benefits
+
+* **Data Integrity:** Direct extraction from Firestore reduces the risk of human error during data handling.
+* **Resource Efficiency:** Using Power Query for filtering ensures that only relevant data is processed, reducing overhead in the final reporting layer.
+* **Enhanced Decision Making:** **Looker Studio** provides a high-level view of app performance, turning raw logs into strategic behavior insights.
+* **Low Maintenance:** The pipeline leverages existing BI tools, avoiding the need for complex custom backend processing code.
+* **Scalability:** The workflow supports increasing data volumes by utilizing the native processing power of the Looker and Power Query ecosystems.
+
+---
 
 ## 3. Architectural Design
 
