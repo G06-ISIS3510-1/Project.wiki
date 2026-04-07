@@ -46,7 +46,7 @@ The architecture follows a streamlined **6-stage flow**:
 
 ### 2.2 Analytics Pipeline Diagram
 
-<img width="1024" height="559" alt="image" src="https://github.com/user-attachments/assets/55a9ba7d-449b-42b1-a232-fdeb921883a5" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/55a9ba7d-449b-42b1-a232-fdeb921883a5" />
 
 ### 2.3 Pipeline Rationale
 
