@@ -174,26 +174,35 @@ That is why the app subscribes to Firestore payment updates through `snapshots()
 
 I used this approach in the payments feature because payments are asynchronous by nature and require backend validation. The Observer pattern fits very well here: it keeps the UI synchronized with real payment confirmation, reduces manual refresh logic, and ensures the app reflects the final backend-approved status. In short, it improves reliability, user experience, and architectural clarity by separating payment processing from payment state observation.
 
-#####  3.4.1.2 Raúl - Facade Design Pattern
-<img width="536" height="812" alt="analytics_facade_proposed" src="https://github.com/user-attachments/assets/bb1bab9f-bbc8-4623-9755-c13829f7d5a7" />
+---
 
-The **Facade Pattern** is implemented to manage the complexity of the **Analytics Pipeline**, acting as a unified interface between the frontend and the multiple cloud services involved.
+#####  3.4.1.2 Raúl - Observer Design Pattern
+<img width="1648" height="158" alt="image" src="https://github.com/user-attachments/assets/1f0239a5-1ce6-4108-9f07-5fe67ace3e9c" />
 
-**Rationale**
+#### Overview
+Instead of manually orchestrating UI updates across the application, a centralized controller (`ThemeController`) maintains the state and notifies all subscribed components whenever a change occurs.
 
-The analytics infrastructure is inherently complex, involving diverse services such as Cloud Firestore for data persistence, Cloud Functions for data transformation, and Firebase Analytics for event logging. Without a facade, the UI components would need to handle multiple SDKs and asynchronous logic simultaneously. By introducing the `AnalyticsFacade`, we provide a **single entry point** that hides this underlying complexity and exposes a simplified, semantic API to the rest of the application.
+#### Rationale
+The application requires global UI updates without tightly coupling components. By using the Observer Pattern:
+* **Single Source of Truth:** `ThemeController` manages the state.
+* **Multiple Observers:** Various components listen to this state simultaneously.
+* **Automatic Propagation:** When the state changes, all observers update instantly.
 
-**Implementation Strategy**
-The architecture encapsulates the interaction logic within a dedicated service layer:
+#### Execution Flow
 
-1.  **Unified API:** UI components interact with high-level methods like `getSmartRecommendations()` or `trackUserBehavior()` instead of writing raw database queries.
-2.  **Orchestration:** The Facade class handles the internal orchestration—for instance, when tracking a search, it simultaneously logs the event in Analytics and updates the user's history in Firestore.
-3.  **Abstraction:** The presentation layer remains agnostic of the backend implementation, focusing only on the data it receives.
+1.  **User Action:** User interacts with the UI (e.g., selects a theme in the `AppNavigationDrawer`).
+2.  **State Update:** The `setPreference(...)` method is executed within the controller.
+3.  **Notification:** `ThemeController` updates the internal state and calls `notifyListeners()`.
+4.  **Reactivity:** Riverpod detects the change and marks dependent widgets (like the root widget) for a rebuild.
+5.  **Re-render:** `MaterialApp` receives the new `themeMode` and Flutter applies the visual changes globally.
 
-**Key Benefits**
-* **Structural Clarity:** Improves architectural readability by centralizing all analytics and insights logic in one place.
-* **Low Coupling:** Changes in the Firebase SDK or a transition to a different cloud provider only require updates within the Facade, leaving the UI untouched.
-* **Development Efficiency:** Simplifies the developer experience by providing a clean, ready-to-use API for complex data-driven features.
+#### Key Benefits
+
+* **Reactive UI:** Seamless, real-time updates across the entire application without manual refreshes.
+* **Low Coupling:** UI components remain independent of the internal logic of theme management.
+* **Centralized State:** Provides a single point of control, making the code easier to debug and maintain.
+* **Scalability:** The structure can be easily extended to manage other global states like localization or user sessions.
+* **Clean Architecture:** Ensures a clear separation between business logic and UI presentation.
 
 ---
 
