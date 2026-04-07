@@ -177,7 +177,7 @@ I used this approach in the payments feature because payments are asynchronous b
 ---
 
 #####  3.4.1.2 Raúl - Observer Design Pattern
-<img width="1648" height="158" alt="image" src="https://github.com/user-attachments/assets/1f0239a5-1ce6-4108-9f07-5fe67ace3e9c" />
+<img width="1648" alt="image" src="https://github.com/user-attachments/assets/1f0239a5-1ce6-4108-9f07-5fe67ace3e9c" />
 
 #### Overview
 Instead of manually orchestrating UI updates across the application, a centralized controller (`ThemeController`) maintains the state and notifies all subscribed components whenever a change occurs.
