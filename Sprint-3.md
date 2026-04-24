@@ -30,6 +30,7 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 | № | BQ | Type | Responsible |
 ------- | ------- | -------- |-------- |
 | 1 | How are passengers engaging with the post-ride feedback feature? | Type 3 | Mauricio |
+| 2 | Distribution of rides along the day | Type 4 | Raul |
 
 
 ## 9.c Eventual Connectivity 
