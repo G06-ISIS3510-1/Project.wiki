@@ -1,6 +1,6 @@
 # Sprint 3 – Strategies
 
-In Sprint 3, we focused on implementing the core strategies TODO.
+This wiki documents our progress for Sprint 3, where the team has focused on making the application more reliable. Within this documentation, we provide the strategies to handle offline synchronization, local storage, and performance optimization through multi-threading and caching. It also shows the new business questions implemented by each member.
 
 ---
 
