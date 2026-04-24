@@ -49,11 +49,11 @@ Some description
 ------- | ------- | -------- | -------- |
 | 1 | Flutter | Concurrency in RideDetailsScreen and PaymentScreen | Extended the concurrency pattern with Future.wait to load the ride, application, and payment record in parallel. We use X asyncronous function and 3 Y isolates |
 
-## 9.f Multi-threading
+## 9.f Caching
 
 Some description
 
-| № | Platform | Strategy |  Storage | Description |
+| № | Platform | Strategy |  Data Structure | Description |
 ------- | ------- | -------- |-------- | ------- |
 | 1 | Flutter | Cacing in RideDetailsScreen and DashboardScreen. in DB | LRU memory cache + Hive | Used LRU memory cache + Hive for RideDetailsScreen and DashboardScreen. |
 
