@@ -37,9 +37,10 @@ In Sprint 3, we focused on implementing the core strategies TODO.
 
 Some description
 
-| № | Platform | Strategy |  Storage | Description |
-------- | ------- | -------- |-------- | ------- |
-| 1 | Flutter | Ride History in DB | DB - SQLite | Implemented ride history using SQLite as local cache, with offline-first strategy for reading and online-first for refreshing. Used batch insert and ConflictAlgorithm.replace to handle duplicates. |
+| № | Platform | Strategy |  Storage | Description | Group Member |
+------- | ------- | -------- |-------- | ------- | ------- |
+| 1 | Flutter | Ride History in DB | DB - SQLite | Implemented ride history using SQLite as local cache, with offline-first strategy for reading and online-first for refreshing. Used batch insert and ConflictAlgorithm.replace to handle duplicates. | Jorge |
+| 2 | Flutter | Dark Mode preferences | Shared Preferences | Saves the dark mode so that the application remembers the preferences of a user. | Raul|
 
 ## 9.e Multi-threading
 
