@@ -25,7 +25,7 @@ In Sprint 3, we focused on implementing the core strategies TODO.
 | № | Scenario | Event Description | System Response | Group Member |
 ------- | ------- | -------- |-------- | -------- |
 | 1 | No connectivity on login | The user is trying to log in with any third-party method in the app but has no internet connection (Wi-Fi or mobile) | **Network only**: The system does not allow login and informs the user to try again when a connection is available.| Jorge |
-| 2 | No conectivity on user score | Saves the data so that when the user has no connection but needs to know his/her score, the application can show the user a partial score and inform that the score may not be so accurate because of lack of connection. | Raul |
+| 2 | No conectivity on user score | Saves the data so that when the user has no connection but needs to know his/her score, the application can show the user a partial score and inform that the score may not be so accurate because of lack of connection. | Online First: Because the app searches for the scores in the firestore database, however if no internet connection is achieved, then it calculates based on saved information. | Raul |
 
 
 ### Eventual Connectivity Diagrams
