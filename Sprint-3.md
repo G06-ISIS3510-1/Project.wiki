@@ -52,9 +52,10 @@ Some description
 
 Some description
 
-| № | Platform | Strategy | Description |
-------- | ------- | -------- | -------- |
-| 1 | Flutter | Concurrency in RideDetailsScreen and PaymentScreen | Extended the concurrency pattern with Future.wait to load the ride, application, and payment record in parallel. We use X asyncronous function and 3 Y isolates |
+| № | Platform | Strategy | Description | Respondible |
+------- | ------- | -------- | -------- | -------- |
+| 1 | Flutter | Concurrency in RideDetailsScreen and PaymentScreen | Extended the concurrency pattern with Future.wait to load the ride, application, and payment record in parallel. We use X asyncronous function and 3 Y isolates | Jorge |
+| 2 | Flutter | Concurrency in the user score calculation | The app can implement multithreading for the user trust score calculation. Since this process may involve reading multiple records, such as completed rides, payments, ratings, cancellations, and account age, the computation can be executed in a background thread or isolate. This prevents the UI from freezing while the score is calculated. | Raul |
 
 ## 9.f Caching
 
