@@ -57,10 +57,12 @@ Some description
 ------- | ------- | -------- |-------- | ------- |
 | 1 | Flutter | Cacing in RideDetailsScreen and DashboardScreen. in DB | LRU memory cache + Hive | Used LRU memory cache + Hive for RideDetailsScreen and DashboardScreen. |
 
+---
+
 ## Ethics Video
 
 [Link](https://youtu.be/33DPaCLGWgQ)
----
+
 
 ## Repo links
 
