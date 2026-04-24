@@ -31,9 +31,10 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 | № | BQ                                                               | Type   | Responsible |
 | - | ---------------------------------------------------------------- | ------ | ----------- |
-| 1 | How are passengers engaging with the post-ride feedback feature? | Type 3 | Mauricio    |
-| 2 | How are the amount of rides distributed along the day?           | Type 4 | Raul        |
-| 3 | How many rides are performed per day?                            | Type 1 | Jorge       |
+| 1 | How are rides distributed through the day?                       | Type 1 | Martin      |
+| 2 | How are passengers engaging with the post-ride feedback feature? | Type 3 | Mauricio    |
+| 3 | How are the amount of rides distributed along the day?           | Type 4 | Raul        |
+| 4 | How many rides are performed per day?                            | Type 1 | Jorge       |
 
 ---
 
