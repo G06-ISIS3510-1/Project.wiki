@@ -78,7 +78,6 @@ Local storage strategies were implemented to ensure data availability in offline
 | 3 | Flutter  | Dashboard Snapshot    | Hive              | Stores dashboard data locally with structured snapshot and offline-first access.                                                                                            | Jorge        |
 | 4 | Flutter  | Ride Creation Draft   | Hive              | Stores the latest CreateRideScreen form locally as a draft so the driver can recover unsent ride data and retry publishing when connectivity is restored.                | Martin       |
 | 5 | Flutter  | Wallet Snapshot       | Hive              | Stores the latest wallet summary locally so WalletScreen can still display cached balance and recent wallet information when the network is unavailable.                  | Martin       |
-| 6 | Flutter  | Withdrawal Draft      | SharedPreferences | Saves the latest WithdrawalRequestScreen form input locally so the user can recover the request data and submit it later when connectivity becomes available again.       | Martin       |
 
 
 ---
@@ -92,8 +91,8 @@ Multi-threading strategies were applied to improve performance and avoid blockin
 | 1 | Flutter  | Concurrency in user score calculation | Executes trust score computation in a background isolate to prevent UI blocking.                                      | Raul        |
 | 2 | Flutter  | Background JSON Processing         | Used `compute()` to move JSON encoding/decoding off the main thread in search caching.                                | Jorge       |
 | 3 | Flutter  | Parallel loading in Dashboard      | Loads active ride and wallet summary concurrently using `Future.wait`.                                                 | Jorge       |
-| 4 | Flutter  | Ride draft serialization           | Uses `compute()` to serialize and restore CreateRideScreen draft payloads in the background when saving local drafts. | Martin      |
-| 5 | Flutter  | Parallel loading in Active Ride    | Loads ride details, ride applications, and payment-related state concurrently using `Future.wait` to reduce waiting time in ActiveRideScreen. | Martin      |
+| 4 | Flutter  | Parallel loading in Active Ride    | Loads ride details, ride applications, and payment-related state concurrently using `Future.wait` to reduce waiting time in ActiveRideScreen. | Martin      |
+
 
 
 ---
