@@ -60,9 +60,10 @@ Some description
 
 Some description
 
-| № | Platform | Strategy |  Data Structure | Description |
-------- | ------- | -------- |-------- | ------- |
-| 1 | Flutter | Cacing in RideDetailsScreen and DashboardScreen. in DB | LRU memory cache + Hive | Used LRU memory cache + Hive for RideDetailsScreen and DashboardScreen. |
+| № | Platform | Strategy |  Data Structure | Description | Responsible |
+------- | ------- | -------- |-------- | ------- | ------- |
+| 1 | Flutter | Caching in RideDetailsScreen and DashboardScreen. in DB | LRU memory cache + Hive | Used LRU memory cache + Hive for RideDetailsScreen and DashboardScreen. | Jorge |
+| 2 | Flutter | Caching in user reviews | Map<String, List<Review>> | The app will use a caching strategy based on a Map<String, List<Review>>, where the key is the user ID and the value is the list of reviews associated with that user. This allows the app to quickly verify whether the reviews for a given user have already been loaded before making a new request to the server. | Raul |
 
 ---
 
