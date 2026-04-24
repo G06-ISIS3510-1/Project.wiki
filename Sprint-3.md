@@ -107,13 +107,18 @@ Multi-threading strategies were applied to improve performance and avoid blockin
 
 ## 9.f Caching
 
+## 9.f Caching
+
 Caching mechanisms were implemented to reduce latency, improve responsiveness, and minimize unnecessary network requests.
 
-| № | Platform | Strategy                                         | Data Structure            | Description                                                          | Responsible |
-| - | -------- | ------------------------------------------------ | ------------------------- | -------------------------------------------------------------------- | ----------- |
-| 1 | Flutter  | Caching in user reviews                          | Map<String, List<Review>> | Stores reviews per user to avoid redundant network calls.            | Raul        |
-| 2 | Flutter  | Search Cache                                     | JSON snapshot             | Caches last search results locally for offline fallback.             | Jorge       |
-| 3 | Flutter  | Payment State Cache                              | SharedPreferences         | Stores payment verification state to handle connectivity issues.     | Jorge       |
+| № | Platform | Strategy                | Data Structure    | Description                                                                                                            | Responsible |
+| - | -------- | ----------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1 | Flutter  | Caching in user reviews | Map<String, List> | Stores reviews per user to avoid redundant network calls.                                                             | Raul        |
+| 2 | Flutter  | Search Cache            | JSON snapshot     | Caches last search results locally for offline fallback.                                                              | Jorge       |
+| 3 | Flutter  | Payment State Cache     | SharedPreferences | Stores payment verification state to handle connectivity issues.                                                      | Jorge       |
+| 4 | Flutter  | Ride Creation Draft Cache | JSON snapshot   | Caches the latest CreateRideScreen draft locally so form progress is preserved and can be restored after interruptions or offline sessions. | Martin      |
+| 5 | Flutter  | Wallet Summary Cache    | Hive object       | Caches the latest wallet summary snapshot to reduce repeated reads and provide a fast fallback when connectivity is limited. | Martin      |
+
 
 ---
 
