@@ -89,11 +89,18 @@ Local storage strategies were implemented to ensure data availability in offline
 
 Multi-threading strategies were applied to improve performance and avoid blocking the UI during heavy operations.
 
-| № | Platform | Strategy                                           | Description                                                                          | Responsible |
-| - | -------- | -------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------- |
-| 1 | Flutter  | Concurrency in user score calculation              | Executes trust score computation in a background isolate to prevent UI blocking.     | Raul        |
-| 2 | Flutter  | Background JSON Processing                         | Used compute() to move JSON encoding/decoding off the main thread in search caching. | Jorge       |
-| 3 | Flutter  | Parallel loading in Dashboard                      | Loads active ride and wallet summary concurrently using Future.wait.                 | Jorge       |
+## 9.e Multi-threading
+
+Multi-threading strategies were applied to improve performance and avoid blocking the UI during heavy operations.
+
+| № | Platform | Strategy                           | Description                                                                                                             | Responsible |
+| - | -------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1 | Flutter  | Concurrency in user score calculation | Executes trust score computation in a background isolate to prevent UI blocking.                                      | Raul        |
+| 2 | Flutter  | Background JSON Processing         | Used `compute()` to move JSON encoding/decoding off the main thread in search caching.                                | Jorge       |
+| 3 | Flutter  | Parallel loading in Dashboard      | Loads active ride and wallet summary concurrently using `Future.wait`.                                                 | Jorge       |
+| 4 | Flutter  | Ride draft serialization           | Uses `compute()` to serialize and restore CreateRideScreen draft payloads in the background when saving local drafts. | Martin      |
+| 5 | Flutter  | Parallel loading in Active Ride    | Loads ride details, ride applications, and payment-related state concurrently using `Future.wait` to reduce waiting time in ActiveRideScreen. | Martin      |
+
 
 ---
 
