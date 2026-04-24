@@ -44,21 +44,16 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 | № | Scenario                        | Event Description                                                                                                                                                        | System Response                                                                                                                      | Group Member |
 | - | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| 1 | No connectivity on login        | The user is trying to log in with any third-party method in the app but has no internet connection (Wi-Fi or mobile)                                                     | **Network only**: The system does not allow login and informs the user to try again when a connection is available.                  | Jorge        |
-| 2 | No connectivity on user score   | Saves the data so that when the user has no connection but needs to know his/her score, the application can show a partial score and inform that it may not be accurate. | **Online First:** Retrieves from Firestore; if unavailable, computes locally from cached data.                                       | Raul         |
-| 3 | No connectivity on ride search  | The user attempts to search for rides without internet connection.                                                                                                       | **Online-first with fallback:** Restores the last cached search from SharedPreferences and allows retry when connection is restored. | Jorge        |
-| 4 | No connectivity on ride details | The user opens ride details without connection.                                                                                                                          | **Offline-first for reading:** Loads from cache (LRU + Hive), while critical actions require connection.                             | Jorge        |
-| 5 | No connectivity during payment  | The connection drops during payment verification.                                                                                                                        | Persists payment state in SharedPreferences and synchronizes once connection is restored.                                            | Jorge        |
+| 1 | No connectivity on user score   | Saves the data so that when the user has no connection but needs to know his/her score, the application can show a partial score and inform that it may not be accurate. | **Online First:** Retrieves from Firestore; if unavailable, computes locally from cached data.                                       | Raul         |
+| 2 | No connectivity on ride search  | The user attempts to search for rides without internet connection.                                                                                                       | **Online-first with fallback:** Restores the last cached search from SharedPreferences and allows retry when connection is restored. | Jorge        |
+| 3 | No connectivity on ride details | The user opens ride details without connection.                                                                                                                          | **Offline-first for reading:** Loads from cache (LRU + Hive), while critical actions require connection.                             | Jorge        |
+| 4 | No connectivity during payment  | The connection drops during payment verification.                                                                                                                        | Persists payment state in SharedPreferences and synchronizes once connection is restored.                                            | Jorge        |
 
 ---
 
 ### Eventual Connectivity Diagrams
 
 #### Scenario 1
-
-<img height="300" alt="image" src="https://github.com/user-attachments/assets/757286a7-6f9a-4380-a2cf-71f508bedebe" />
-
-#### Scenario 2
 
 <img width="1024" height="190" alt="image" src="https://github.com/user-attachments/assets/25661653-fe1b-4182-9e74-e0eddddfb472" />
 
