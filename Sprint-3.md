@@ -34,6 +34,11 @@ In Sprint 3, we focused on implementing the core strategies TODO.
 
 <img height="300" alt="image" src="https://github.com/user-attachments/assets/757286a7-6f9a-4380-a2cf-71f508bedebe" />
 
+#### Scenario 2
+
+<img width="1024" height="190" alt="image" src="https://github.com/user-attachments/assets/25661653-fe1b-4182-9e74-e0eddddfb472" />
+
+
 ## 9.d Local Storage 
 
 Some description
