@@ -7,14 +7,23 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 ## 9.a List of implemented features (IF) Sprint 2 and 3
 
+### Kotlin
+
 | № | Feature | Description |
 ------- | ------- | -------- |
 | 1 | Habit-Based Notifications | Sends notifications based on user behavior patterns and usage times to improve engagement. This is a Type 2 functionality. |
 | 2 | 	Context-Aware Dark Mode (Time-Based) | Automatically adjusts the app theme based on time of day (Flutter) or based on the light (Kotlin) to improve user experience and accessibility. |
 | 3 | Role Change authentication | Enables users to switch between passenger and driver roles dynamically, adapting the app behavior accordingly. |
 | 4 | Add Review and Rating | Allows users to provide ratings and feedback for their drivers after a trip (Kotlin). |
-| 5 | Trust and Fairness Score Calculation | Calculates the Trust & Fairness score based on the information of cancellations, punctuality, and others, stored in the database.|
-| 6 | Register and login | Allows new users to register in the application and then login with the information provided.|
+
+
+### Flutter
+
+| № | Feature | Description |
+------- | ------- | -------- |
+| 1 | Trust and Fairness Score Calculation | Calculates the Trust & Fairness score based on the information of cancellations, punctuality, and others, stored in the database.|
+| 2 | Register and login | Allows new users to register in the application and then login with the information provided.|
+
 
 ## 9.b Business Questions
 
