@@ -1,6 +1,8 @@
 # Sprint 3 – Strategies
 
-This wiki documents our progress for Sprint 3, where the team has focused on making the application more reliable. Within this documentation, we provide the strategies to handle offline synchronization, local storage, and performance optimization through multi-threading and caching. It also shows the new business questions implemented by each member.
+This wiki documents our progress for Sprint 3, where the team focused on making the application more reliable. Within this documentation, we provide the strategies used to handle offline behavior, local persistence, asynchronous processing, and caching. It also shows the new business questions implemented by each member.
+
+> **Note:** To avoid double counting, each implemented feature is listed only once under its main technical category.
 
 ---
 
@@ -17,12 +19,12 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 ### Flutter
 
-| № | Feature                                 | Description                                                                                                                       |
-| - | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 1 | Trust and Fairness Score Calculation    | Calculates the Trust & Fairness score based on the information of cancellations, punctuality, and others, stored in the database. |
-| 2 | Register and login                      | Allows new users to register in the application and then login with the information provided.                                     |
-| 3 |	Payment Gateway Integration | Integrates an external payment system to process ride payments securely between users. (f. External services) |
-| 4 |   Intelligent Ride Ranking    | Ranks ride results based on user behavior and contextual relevance, improving decision-making efficiency. (Smart Feature) |
+| № | Feature                              | Description                                                                                                                       |
+| - | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1 | Trust and Fairness Score Calculation | Calculates the Trust & Fairness score based on cancellations, punctuality, and other information stored in the database.          |
+| 2 | Register and login                   | Allows new users to register in the application and then login with the information provided.                                      |
+| 3 | Payment Gateway Integration          | Integrates an external payment system to process ride payments securely between users. (External services)                         |
+| 4 | Resilient Ride Search Restoration    | Restores the last successful ride search with filters and results when connectivity is unavailable, improving offline usability.   |
 
 ---
 
@@ -39,21 +41,19 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 ## 9.c Eventual Connectivity
 
-### Eventual Connectivity Scenarios
+Eventual connectivity strategies were implemented to keep the application useful when the network is unavailable or unstable. Each scenario defines what happens when the remote source cannot be reached and how the app behaves until connectivity is restored.
 
-
-| № | Scenario                               | Event Description                                                                                                                                                        | System Response                                                                                                                                               | Group Member |
-| - | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1 | No connectivity on user score          | Saves the data so that when the user has no connection but needs to know his/her score, the application can show a partial score and inform that it may not be accurate. | **Online First:** Retrieves from Firestore; if unavailable, computes locally from cached data.                                                                | Raul         |
-| 2 | No connectivity on ride search  | The user attempts to search for rides without internet connection.                                                    | **Online-first with fallback**: If there is no connection, the system restores the last saved search and allows retry when connectivity is restored.                                   | Jorge        |
-| 3 | No connectivity on ride details | The user opens ride details without connection.                                                                       | **Offline-first for reading / Online-first for actions**: The system displays locally available ride details, while critical actions (e.g., applying or payment) require connectivity. | Jorge        |
-| 4 | No connectivity on dashboard    | The user opens the dashboard without internet connection.                                                             | **Offline-first for initial reading / Online-first for refresh**: The system displays locally available dashboard data and updates it when the connection is restored.                 | Jorge        |
-| 5 | No connectivity during payment  | The connection drops during the payment process.                                                                      | The system preserves the payment state locally and synchronizes with the backend once the connection is restored.                                                                      | Jorge        |
-| 6 | No connectivity on ride creation       | The driver fills out the CreateRideScreen form and tries to publish a ride while the device has no internet connection.                                                | **Offline-first for writing:** Saves the ride locally as a pending draft, shows a `Pending sync` status, and uploads it automatically when connectivity returns. | Martin       |
-| 7 | No connectivity on active ride status  | The driver opens ActiveRideScreen and attempts to start or complete a ride while the connection is unavailable or unstable.                                            | **Optimistic update with deferred sync:** Applies the state change locally, marks it as pending synchronization, and pushes the final update to Firestore once the connection is restored. | Martin       |
-| 8 | No connectivity on wallet summary      | The user opens WalletScreen without internet connection and needs to review their latest available balance and recent wallet information.                              | **Online-first with cached fallback:** Loads the most recent wallet snapshot stored on device, displays it as cached data, and refreshes automatically when connectivity returns. | Martin       |
-| 9 | No connectivity on withdrawal request  | The user fills the WithdrawalRequestScreen while offline and attempts to submit a withdrawal request.                                                                   | **Draft offline, commit online:** Stores the withdrawal form locally as a draft, informs the user that submission requires internet, and allows retry once the device reconnects. | Martin       |
-
+| № | Scenario                              | Event Description                                                                                                                                                        | System Response                                                                                                                                                                      | Group Member |
+| - | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| 1 | No connectivity on user score         | Saves the data so that when the user has no connection but needs to know his/her score, the application can show a partial score and inform that it may not be accurate. | **Online First:** Retrieves from Firestore; if unavailable, computes locally from cached data.                                                                                       | Raul         |
+| 2 | No connectivity on ride search        | The user attempts to search for rides without internet connection.                                                                                                       | **Online-first with fallback:** The system blocks the remote search, restores the last successful local search, and allows retry when connectivity is restored.                      | Jorge        |
+| 3 | No connectivity on ride details       | The user opens ride details without connection.                                                                                                                         | **Offline-first for reading / Online-first for actions:** The system displays locally available ride details, while critical actions such as applying or payment require connection. | Jorge        |
+| 4 | No connectivity on dashboard          | The user opens the dashboard without internet connection.                                                                                                               | **Offline-first for initial reading / Online-first for refresh:** The system displays the latest available dashboard snapshot and updates it when the network is restored.           | Jorge        |
+| 5 | No connectivity during payment        | The connection drops during or immediately after the payment process.                                                                                                    | **Online-first for final validation:** The system marks the payment as pending verification and reconciles the final state with Firestore/backend when connectivity returns.          | Jorge        |
+| 6 | No connectivity on ride creation      | The driver fills out the CreateRideScreen form and tries to publish a ride while the device has no internet connection.                                                  | **Offline-first for writing:** Saves the ride locally as a pending draft, shows a `Pending sync` status, and uploads it automatically when connectivity returns.                     | Martin       |
+| 7 | No connectivity on active ride status | The driver opens ActiveRideScreen and attempts to start or complete a ride while the connection is unavailable or unstable.                                              | **Optimistic update with deferred sync:** Applies the state change locally, marks it as pending synchronization, and pushes the final update to Firestore once connectivity returns. | Martin       |
+| 8 | No connectivity on wallet summary     | The user opens WalletScreen without internet connection and needs to review their latest available balance and recent wallet information.                                | **Online-first with cached fallback:** Loads the most recent wallet snapshot stored on device, displays it as cached data, and refreshes automatically when connectivity returns.    | Martin       |
+| 9 | No connectivity on withdrawal request | The user fills the WithdrawalRequestScreen while offline and attempts to submit a withdrawal request.                                                                     | **Draft offline, commit online:** Stores the withdrawal form locally as a draft, informs the user that submission requires internet, and allows retry once the device reconnects.    | Martin       |
 
 ---
 
@@ -65,50 +65,45 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 ---
 
-
 ## 9.d Local Storage
 
-Local storage strategies were implemented to ensure data availability in offline scenarios and to improve performance through caching and persistence mechanisms.
+Local storage strategies were implemented to persist specific data on the device. These entries are listed here only when local persistence is the main purpose of the feature.
 
-| № | Platform | Strategy              | Storage           | Description                                                                                                                                                                 | Group Member |
-| - | -------- | --------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1 | Flutter  | Dark Mode preferences | SharedPreferences | Saves user theme preferences locally.                                                                                                                                       | Raul         |
-| 2 | Flutter  | Search Cache          | SharedPreferences | Stores last successful search using versioned JSON snapshot (`rides_search_cache_v1`) for offline restoration.                                                            | Jorge        |
-| 3 | Flutter  | Dashboard Snapshot    | Hive              | Stores dashboard data locally with structured snapshot and offline-first access.                                                                                            | Jorge        |
-| 4 | Flutter  | Ride Creation Draft   | Hive              | Stores the latest CreateRideScreen form locally as a draft so the driver can recover unsent ride data and retry publishing when connectivity is restored.                | Martin       |
-| 5 | Flutter  | Wallet Snapshot       | Hive              | Stores the latest wallet summary locally so WalletScreen can still display cached balance and recent wallet information when the network is unavailable.                  | Martin       |
-
+| № | Platform | Strategy                           | Storage           | Description                                                                                                                                                                        | Group Member |
+| - | -------- | ---------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1 | Flutter  | Dark Mode preferences              | SharedPreferences | Saves user theme preferences locally.                                                                                                                                              | Raul         |
+| 2 | Flutter  | Last Ride Search Restoration       | SharedPreferences | Stores the last successful ride search as a versioned JSON snapshot under `rides_search_cache_v1`, including filters, timestamp, and complete serialized results.                  | Jorge        |
+| 3 | Flutter  | Payment Verification Pending State | SharedPreferences | Stores a temporary versioned payment verification state using a composed key with `rideId` and `passengerId`, allowing uncertain checkout results to be reconciled later.          | Jorge        |
+| 4 | Flutter  | Ride History Local Database        | SQLite            | Stores ride history locally with a relational schema, allowing ordered queries by user, role, date, ride status, and preventing duplicates through `UNIQUE(rideId, userId)`.        | Jorge        |
+| 5 | Flutter  | Ride Creation Draft                | Hive              | Stores the latest CreateRideScreen form locally as a draft so the driver can recover unsent ride data and retry publishing when connectivity is restored.                          | Martin       |
+| 6 | Flutter  | Wallet Snapshot                    | Hive              | Stores the latest wallet summary locally so WalletScreen can still display cached balance and recent wallet information when the network is unavailable.                           | Martin       |
 
 ---
 
-## 9.e Multi-threading
+## 9.e Multi-threading and Asynchronous Processing
 
-Multi-threading strategies were applied to improve performance and avoid blocking the UI during heavy operations.
+Multi-threading and asynchronous processing strategies were applied to improve performance, avoid blocking the UI, and load independent data sources in parallel.
 
-| № | Platform | Strategy                           | Description                                                                                                             | Responsible |
-| - | -------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1 | Flutter  | Concurrency in user score calculation | Executes trust score computation in a background isolate to prevent UI blocking.                                      | Raul        |
-| 2 | Flutter  | Background JSON Processing         | Used `compute()` to move JSON encoding/decoding off the main thread in search caching.                                | Jorge       |
-| 3 | Flutter  | Parallel loading in Dashboard      | Loads active ride and wallet summary concurrently using `Future.wait`.                                                 | Jorge       |
-| 4 | Flutter  | Parallel loading in Active Ride    | Loads ride details, ride applications, and payment-related state concurrently using `Future.wait` to reduce waiting time in ActiveRideScreen. | Martin      |
-
-
+| № | Platform | Strategy                                  | Description                                                                                                                                                         | Responsible |
+| - | -------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1 | Flutter  | Concurrency in user score calculation     | Executes trust score computation in a background isolate to prevent UI blocking.                                                                                    | Raul        |
+| 2 | Flutter  | Background JSON Processing                | Uses `compute()` to move JSON encoding/decoding of the ride search snapshot off the main isolate, preventing UI blocking when parsing large serialized results.     | Jorge       |
+| 3 | Flutter  | Parallel loading in Dashboard             | Loads independent dashboard data concurrently using `Future.wait`, while guarded futures prevent one failed source from blocking the whole screen.                  | Jorge       |
+| 4 | Flutter  | Parallel bootstrap in Ride Details/Payment | Loads ride, application, and payment record concurrently using `Future.wait` and guarded futures, allowing the UI to render partial valid data when one source fails. | Jorge       |
+| 5 | Flutter  | Parallel loading in Active Ride           | Loads ride details, ride applications, and payment-related state concurrently using `Future.wait` to reduce waiting time in ActiveRideScreen.                       | Martin      |
 
 ---
 
 ## 9.f Caching
 
-Caching mechanisms were implemented to reduce latency, improve responsiveness, and minimize unnecessary network requests.
+Caching mechanisms were implemented to reduce latency, improve responsiveness, and minimize unnecessary network requests. These entries are listed here only when caching is the main purpose of the feature.
 
-| № | Platform | Strategy                  | Data Structure                   | Description                                                                                                            | Responsible |
-| - | -------- | ------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 1 | Flutter  | Caching in user reviews   | HashMap<String, List>            | Stores reviews per user to avoid redundant network calls.                                                             | Raul        |
-| 2 | Flutter  | Search Cache              | JSON snapshot                    | Caches last search results locally for offline fallback.                                                              | Jorge       |
-| 3 | Flutter  | Payment State Cache       | Key-value map                    | Stores payment verification state to handle connectivity issues.                                                      | Jorge       |
-| 4 | Flutter  | Ride Creation Draft Cache | Serialized JSON snapshot         | Caches the latest CreateRideScreen draft locally so form progress is preserved and can be restored after interruptions or offline sessions. | Martin      |
-| 5 | Flutter  | Wallet Summary Cache      | Key-value snapshot / HashMap     | Caches the latest wallet summary snapshot to reduce repeated reads and provide a fast fallback when connectivity is limited. | Martin      |
-
-
+| № | Platform | Strategy                  | Data Structure              | Description                                                                                                                                           | Responsible |
+| - | -------- | ------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1 | Flutter  | Caching in user reviews   | HashMap<String, List>       | Stores reviews per user to avoid redundant network calls.                                                                                            | Raul        |
+| 2 | Flutter  | Ride Details Cache        | LRU memory cache + Hive     | Caches ride details by `rideId` for fast access and offline reading, with invalidation by version, expiration, and `rideId` mismatch.                | Jorge       |
+| 3 | Flutter  | Ride Creation Draft Cache | Serialized JSON snapshot    | Caches the latest CreateRideScreen draft locally so form progress is preserved and can be restored after interruptions or offline sessions.          | Martin      |
+| 4 | Flutter  | Wallet Summary Cache      | Key-value snapshot / HashMap | Caches the latest wallet summary snapshot to reduce repeated reads and provide a fast fallback when connectivity is limited.                         | Martin      |
 
 ---
 
@@ -126,7 +121,8 @@ Caching mechanisms were implemented to reduce latency, improve responsiveness, a
 
 Our team prioritized an equitable distribution of work; however, because many tasks were collaborative, standard activity metrics like commit counts or pull requests do not accurately reflect individual effort.
 
-| Member           | Contributions table                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| :--------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Raul Insuasty    | • Implemented the eventual connectivity strategy for the Trust and Fairness score calculation.<br>• Implemented a local storage strategy for dark mode preferences in Flutter.<br>• Implemented a multithreading strategy for score calculation.<br>• Implemented a caching strategy to improve reviews retrieval performance.                                                                                                                                                                                                                                                                                                                 |
-| Jorge Bustamante | • Implemented restoration of last search with offline-first strategy using SharedPreferences.<br>• Designed and implemented eventual connectivity strategies across RidesSearch, RideDetails, Dashboard, and Payment screens.<br>• Implemented caching using LRU memory cache + Hive and SharedPreferences.<br>• Implemented concurrency using Future.wait and compute() for performance optimization.<br>• Implemented reactive payment status using StreamProvider and deep links.<br>• Implemented ride history using SQLite with offline-first strategy.<br>• Implemented dashboard snapshot with offline-first access and online refresh. |
+| Member           | Contributions table |
+| :--------------- | :------------------ |
+| Raul Insuasty    | • Implemented the eventual connectivity strategy for the Trust and Fairness score calculation.<br>• Implemented a local storage strategy for dark mode preferences in Flutter.<br>• Implemented a multithreading strategy for score calculation.<br>• Implemented a caching strategy to improve reviews retrieval performance. |
+| Jorge Bustamante | • Implemented resilient ride search restoration using a versioned SharedPreferences snapshot.<br>• Implemented eventual connectivity strategies for RidesSearchScreen, RideDetailsScreen, DashboardScreen, and PaymentScreen.<br>• Implemented local persistence for payment verification pending states using SharedPreferences.<br>• Implemented ride history persistence using SQLite with offline-first reading and online refresh.<br>• Implemented background JSON processing with `compute()` to avoid blocking the UI thread.<br>• Implemented concurrent data loading with `Future.wait` in DashboardScreen, RideDetailsScreen, and PaymentScreen.<br>• Implemented RideDetails caching using LRU memory cache and Hive with validation rules. |
+| Martin           | • Implemented offline ride creation draft handling in CreateRideScreen.<br>• Implemented eventual connectivity for active ride status changes.<br>• Implemented wallet summary local persistence and cached fallback.<br>• Implemented withdrawal request draft handling when the device is offline.<br>• Implemented parallel loading in ActiveRideScreen. |
