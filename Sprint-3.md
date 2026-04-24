@@ -1,1 +1,73 @@
-hola
+# Sprint 2 – Strategies
+
+## Introduction
+
+In Sprint 3, we focused on implementing the core strategies TODO.
+
+
+## 9.a List of implemented features (IF) Sprint 2 and 3
+
+| № | Feature | Description |
+------- | ------- | -------- |
+| 1 | Row 1, Col 1 | Row 1, Col 2 |
+| 2 | Row 2, Col 1 | Row 2, Col 2 |
+
+## 9.b Business Questions
+
+| № | BQ | Type | Responsible |
+------- | ------- | -------- |-------- |
+| 1 | Row 1, Col 1 | Row 1, Col 2 | Row 1, Col 2 |
+
+
+## 9.c Eventual Connectivity 
+
+### Eventual Connectivity Scenarios
+| № | Scenario | Event Description | System Response |
+------- | ------- | -------- |-------- |
+| 1 | No connectivity on login | The user is trying to log in with any third-party method in the app but has no internet connection (Wi-Fi or mobile) | **Network only**: The system does not allow login and informs the user to try again when a connection is available.|
+
+
+### Eventual Connectivity Diagrams
+
+#### Scenario 1
+
+<img height="300" alt="image" src="https://github.com/user-attachments/assets/757286a7-6f9a-4380-a2cf-71f508bedebe" />
+
+## 9.d Local Storage 
+
+Some description
+
+| № | Platform | Strategy |  Storage | Description |
+------- | ------- | -------- |-------- | ------- |
+| 1 | Flutter | Ride History in DB | DB - SQLite | Implemented ride history using SQLite as local cache, with offline-first strategy for reading and online-first for refreshing. Used batch insert and ConflictAlgorithm.replace to handle duplicates. |
+
+## 9.e Multi-threading
+
+Some description
+
+| № | Platform | Strategy | Description |
+------- | ------- | -------- | -------- |
+| 1 | Flutter | Concurrency in RideDetailsScreen and PaymentScreen | Extended the concurrency pattern with Future.wait to load the ride, application, and payment record in parallel. We use X asyncronous function and 3 Y isolates |
+
+## 9.f Multi-threading
+
+Some description
+
+| № | Platform | Strategy |  Storage | Description |
+------- | ------- | -------- |-------- | ------- |
+| 1 | Flutter | Cacing in RideDetailsScreen and DashboardScreen. in DB | LRU memory cache + Hive | Used LRU memory cache + Hive for RideDetailsScreen and DashboardScreen. |
+
+## Ethics Video
+
+[Link](https://youtu.be/33DPaCLGWgQ)
+---
+
+## Repo links
+
+## Contribution table
+
+Our team prioritized an equitable distribution of work; however, because many tasks were collaborative, standard activity metrics like commit counts or pull requests do not accurately reflect individual effort. Discrepancies in coding styles such as variations in commit size, task granularity, and time spent on pair programming or peer reviews, mean that raw data fails to capture the full scope of each member's contributions.
+
+| Member | Contributions table |
+| :--- | :--- |
+| X| • Implemented the Quick Payment, Profile, Trust & Fairness and Reviews & Ratings views in Kotlin.<br>• Designed the General Architecture Diagram and edited the ethics video.<br>• Implemented the Observer pattern in Kotlin in the Time Usage feature.<br>• Implemented Dark Mode (Context feature) and the Time Usage feature (Type 2).<br>• Implemented the BQ: “Q10. What percentage of users use the rating system after a ride?” |
