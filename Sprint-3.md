@@ -57,7 +57,8 @@ Eventual connectivity strategies were implemented to keep the application useful
 | 10  | No connectivity on role change               | The user attempts to switch between driver and passenger roles from the Profile screen without internet connection.   | **Network only**: The system blocks the role change and informs the user that the action requires an active connection.                                     | Mauricio     |
 | 11  | Reviews and ratings navigation               | The user opens a driver’s reviews, leaves the screen, and returns again.                                              | **Cache then network**: Displays cached reviews immediately and refreshes them from the network when available.                                             | Mauricio     |
 | 12  | No connectivity on profile metrics           | The user opens the Profile screen to view metrics such as Trust, number of rides, rating, and points.                 | **Online-first with local fallback**: Attempts to fetch updated metrics from the network; if unavailable, displays the last stored local data.              | Mauricio     |
-| 13 | No connectivity on habit-based notifications | The app collects user activity data (e.g., app usage, login times) while offline.                                     | **Local storage then sync**: Stores data locally and sends it to the backend once connectivity is restored.     
+| 13 | No connectivity on habit-based notifications | The app collects user activity data (e.g., app usage, login times) while offline.                                     | **Local storage then sync**: Stores data locally and sends it to the backend once connectivity is restored.  | Mauricio     |
+   
 ---
 
 ### Eventual Connectivity Diagrams
