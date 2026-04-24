@@ -85,4 +85,4 @@ Our team prioritized an equitable distribution of work; however, because many ta
 
 | Member | Contributions table |
 | :--- | :--- |
-| Raul Insuasty | - Implemented the local storage usage for the Trust and Fairness score calculation - does 2 |
+| Raul Insuasty | - Implemented the eventual connectivity strategy for the Trust and Fairness score calculation. - Implemented a local storage strategy for the dark mode preferences in flutter. - Implemented a multithreading strategy for score calculation. - Implemented a chaching strategy to make the reviews retrieval faster.|
