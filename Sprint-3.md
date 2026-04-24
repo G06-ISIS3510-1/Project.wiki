@@ -66,9 +66,6 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 ---
 
-## 9.d Local Storage
-
-Local storage strategies were implemented to ensure data availability in offline scenarios and to improve performance through caching and persistence mechanisms.
 
 ## 9.d Local Storage
 
@@ -90,10 +87,6 @@ Local storage strategies were implemented to ensure data availability in offline
 
 Multi-threading strategies were applied to improve performance and avoid blocking the UI during heavy operations.
 
-## 9.e Multi-threading
-
-Multi-threading strategies were applied to improve performance and avoid blocking the UI during heavy operations.
-
 | № | Platform | Strategy                           | Description                                                                                                             | Responsible |
 | - | -------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------- |
 | 1 | Flutter  | Concurrency in user score calculation | Executes trust score computation in a background isolate to prevent UI blocking.                                      | Raul        |
@@ -104,8 +97,6 @@ Multi-threading strategies were applied to improve performance and avoid blockin
 
 
 ---
-
-## 9.f Caching
 
 ## 9.f Caching
 
