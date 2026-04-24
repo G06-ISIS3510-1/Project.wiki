@@ -1,6 +1,4 @@
-# Sprint 2 – Strategies
-
-## Introduction
+# Sprint 3 – Strategies
 
 In Sprint 3, we focused on implementing the core strategies TODO.
 
