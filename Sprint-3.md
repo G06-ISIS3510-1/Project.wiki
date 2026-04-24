@@ -13,6 +13,7 @@ In Sprint 3, we focused on implementing the core strategies TODO.
 | 2 | 	Context-Aware Dark Mode (Time-Based) | Automatically adjusts the app theme based on time of day (Flutter) or based on the light (Kotlin) to improve user experience and accessibility. |
 | 3 | Role Change authentication | Enables users to switch between passenger and driver roles dynamically, adapting the app behavior accordingly. |
 | 4 | Add Review and Rating | Allows users to provide ratings and feedback for their drivers after a trip (Kotlin). |
+| 5 | Dark Mode | The dark mode allows the user to change the aspect of the app, to a more confortable one automatically |
 
 ## 9.b Business Questions
 
