@@ -21,9 +21,8 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 | - | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | 1 | Trust and Fairness Score Calculation    | Calculates the Trust & Fairness score based on the information of cancellations, punctuality, and others, stored in the database. |
 | 2 | Register and login                      | Allows new users to register in the application and then login with the information provided.                                     |
-| 3 | Restoration of Last Search              | Persists the last successful search in RidesSearchScreen using SharedPreferences with an offline-first strategy.                  |
-| 4 | Dashboard Snapshot with Offline Support | Implements a local snapshot of dashboard data using Hive with offline-first reading and online-first refreshing.                  |
-| 5 | Reactive Payment Status                 | Implements real-time payment updates using StreamProvider and deep link handling.                                                 |
+| 3 |	Payment Gateway Integration | Integrates an external payment system to process ride payments securely between users. (f. External services) |
+| 4 |   Intelligent Ride Ranking    | Ranks ride results based on user behavior and contextual relevance, improving decision-making efficiency. (Smart Feature) |
 
 ---
 
