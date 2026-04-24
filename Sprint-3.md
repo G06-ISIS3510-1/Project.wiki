@@ -70,11 +70,19 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 Local storage strategies were implemented to ensure data availability in offline scenarios and to improve performance through caching and persistence mechanisms.
 
-| № | Platform | Strategy              | Storage           | Description                                                                                                                                                                                          | Group Member |
-| - | -------- | --------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1 | Flutter  | Dark Mode preferences | SharedPreferences | Saves user theme preferences locally.                                                                                                                                                                | Raul         |
-| 2 | Flutter  | Search Cache          | SharedPreferences | Stores last successful search using versioned JSON snapshot (`rides_search_cache_v1`) for offline restoration.                                                                                       | Jorge        |
-| 3 | Flutter  | Dashboard Snapshot    | Hive              | Stores dashboard data locally with structured snapshot and offline-first access.                                                                                                                     | Jorge        |
+## 9.d Local Storage
+
+Local storage strategies were implemented to ensure data availability in offline scenarios and to improve performance through caching and persistence mechanisms.
+
+| № | Platform | Strategy              | Storage           | Description                                                                                                                                                                 | Group Member |
+| - | -------- | --------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1 | Flutter  | Dark Mode preferences | SharedPreferences | Saves user theme preferences locally.                                                                                                                                       | Raul         |
+| 2 | Flutter  | Search Cache          | SharedPreferences | Stores last successful search using versioned JSON snapshot (`rides_search_cache_v1`) for offline restoration.                                                            | Jorge        |
+| 3 | Flutter  | Dashboard Snapshot    | Hive              | Stores dashboard data locally with structured snapshot and offline-first access.                                                                                            | Jorge        |
+| 4 | Flutter  | Ride Creation Draft   | Hive              | Stores the latest CreateRideScreen form locally as a draft so the driver can recover unsent ride data and retry publishing when connectivity is restored.                | Martin       |
+| 5 | Flutter  | Wallet Snapshot       | Hive              | Stores the latest wallet summary locally so WalletScreen can still display cached balance and recent wallet information when the network is unavailable.                  | Martin       |
+| 6 | Flutter  | Withdrawal Draft      | SharedPreferences | Saves the latest WithdrawalRequestScreen form input locally so the user can recover the request data and submit it later when connectivity becomes available again.       | Martin       |
+
 
 ---
 
