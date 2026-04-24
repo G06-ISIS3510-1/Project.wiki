@@ -2,6 +2,8 @@
 
 In Sprint 3, we focused on implementing the core strategies TODO.
 
+---
+
 
 ## 9.a List of implemented features (IF) Sprint 2 and 3
 
