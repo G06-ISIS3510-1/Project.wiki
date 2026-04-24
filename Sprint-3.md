@@ -65,10 +65,9 @@ Local storage strategies were implemented to ensure data availability in offline
 
 | № | Platform | Strategy              | Storage           | Description                                                                                                                                                                                          | Group Member |
 | - | -------- | --------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1 | Flutter  | Ride History in DB    | DB - SQLite       | Implemented ride history using SQLite as local cache, with offline-first strategy for reading and online-first for refreshing. Used batch insert and ConflictAlgorithm.replace to handle duplicates. | Jorge        |
-| 2 | Flutter  | Dark Mode preferences | SharedPreferences | Saves user theme preferences locally.                                                                                                                                                                | Raul         |
-| 3 | Flutter  | Search Cache          | SharedPreferences | Stores last successful search using versioned JSON snapshot (`rides_search_cache_v1`) for offline restoration.                                                                                       | Jorge        |
-| 4 | Flutter  | Dashboard Snapshot    | Hive              | Stores dashboard data locally with structured snapshot and offline-first access.                                                                                                                     | Jorge        |
+| 1 | Flutter  | Dark Mode preferences | SharedPreferences | Saves user theme preferences locally.                                                                                                                                                                | Raul         |
+| 2 | Flutter  | Search Cache          | SharedPreferences | Stores last successful search using versioned JSON snapshot (`rides_search_cache_v1`) for offline restoration.                                                                                       | Jorge        |
+| 3 | Flutter  | Dashboard Snapshot    | Hive              | Stores dashboard data locally with structured snapshot and offline-first access.                                                                                                                     | Jorge        |
 
 ---
 
@@ -78,10 +77,9 @@ Multi-threading strategies were applied to improve performance and avoid blockin
 
 | № | Platform | Strategy                                           | Description                                                                          | Responsible |
 | - | -------- | -------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------- |
-| 1 | Flutter  | Concurrency in RideDetailsScreen and PaymentScreen | Used Future.wait to load ride, application, and payment data in parallel.            | Jorge       |
-| 2 | Flutter  | Concurrency in user score calculation              | Executes trust score computation in a background isolate to prevent UI blocking.     | Raul        |
-| 3 | Flutter  | Background JSON Processing                         | Used compute() to move JSON encoding/decoding off the main thread in search caching. | Jorge       |
-| 4 | Flutter  | Parallel loading in Dashboard                      | Loads active ride and wallet summary concurrently using Future.wait.                 | Jorge       |
+| 1 | Flutter  | Concurrency in user score calculation              | Executes trust score computation in a background isolate to prevent UI blocking.     | Raul        |
+| 2 | Flutter  | Background JSON Processing                         | Used compute() to move JSON encoding/decoding off the main thread in search caching. | Jorge       |
+| 3 | Flutter  | Parallel loading in Dashboard                      | Loads active ride and wallet summary concurrently using Future.wait.                 | Jorge       |
 
 ---
 
@@ -91,10 +89,9 @@ Caching mechanisms were implemented to reduce latency, improve responsiveness, a
 
 | № | Platform | Strategy                                         | Data Structure            | Description                                                          | Responsible |
 | - | -------- | ------------------------------------------------ | ------------------------- | -------------------------------------------------------------------- | ----------- |
-| 1 | Flutter  | Caching in RideDetailsScreen and DashboardScreen | LRU memory cache + Hive   | Multi-level caching strategy: memory, local DB, and network refresh. | Jorge       |
-| 2 | Flutter  | Caching in user reviews                          | Map<String, List<Review>> | Stores reviews per user to avoid redundant network calls.            | Raul        |
-| 3 | Flutter  | Search Cache                                     | JSON snapshot             | Caches last search results locally for offline fallback.             | Jorge       |
-| 4 | Flutter  | Payment State Cache                              | SharedPreferences         | Stores payment verification state to handle connectivity issues.     | Jorge       |
+| 1 | Flutter  | Caching in user reviews                          | Map<String, List<Review>> | Stores reviews per user to avoid redundant network calls.            | Raul        |
+| 2 | Flutter  | Search Cache                                     | JSON snapshot             | Caches last search results locally for offline fallback.             | Jorge       |
+| 3 | Flutter  | Payment State Cache                              | SharedPreferences         | Stores payment verification state to handle connectivity issues.     | Jorge       |
 
 ---
 
