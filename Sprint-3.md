@@ -20,7 +20,7 @@ This wiki documents our progress for Sprint 3, where the team has focused on mak
 
 | № | BQ | Type | Responsible |
 ------- | ------- | -------- |-------- |
-| 1 | Row 1, Col 1 | Row 1, Col 2 | Row 1, Col 2 |
+| 1 | How are passengers engaging with the post-ride feedback feature? | Type 3 | Mauricio |
 
 
 ## 9.c Eventual Connectivity 
