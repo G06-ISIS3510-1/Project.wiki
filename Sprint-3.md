@@ -9,8 +9,10 @@ In Sprint 3, we focused on implementing the core strategies TODO.
 
 | № | Feature | Description |
 ------- | ------- | -------- |
-| 1 | Row 1, Col 1 | Row 1, Col 2 |
-| 2 | Row 2, Col 1 | Row 2, Col 2 |
+| 1 | Habit-Based Notifications | Sends notifications based on user behavior patterns and usage times to improve engagement. This is a Type 2 functionality. |
+| 2 | 	Context-Aware Dark Mode (Time-Based) | Automatically adjusts the app theme based on time of day (Flutter) or based on the light (Kotlin) to improve user experience and accessibility. |
+| 3 | Role Change authentication | Enables users to switch between passenger and driver roles dynamically, adapting the app behavior accordingly. |
+| 4 | Add Review and Rating | Allows users to provide ratings and feedback for their drivers after a trip (Kotlin). |
 
 ## 9.b Business Questions
 
