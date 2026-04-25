@@ -84,6 +84,16 @@ Eventual connectivity strategies were implemented to keep the application useful
 
 <img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/bc4c3de6-a47e-49e8-8a7c-c2193811338f" />
 
+#### Dashboard screen
+
+<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/e06f8257-b8df-4fe2-bef7-04f70c0c405c" />
+
+#### Payment Screen
+
+<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/13e3dd7f-6090-4987-afbf-891fed28154f" />
+
+
+
 
 
 ---
