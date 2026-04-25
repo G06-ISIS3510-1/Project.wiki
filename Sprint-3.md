@@ -76,6 +76,9 @@ Eventual connectivity strategies were implemented to keep the application useful
 
 <img width="1024" height="190" alt="image" src="https://github.com/user-attachments/assets/25661653-fe1b-4182-9e74-e0eddddfb472" />
 
+<img width="1024" height="190" alt="image" src="https://github.com/user-attachments/assets/5d251f64-fceb-4b3d-ad8b-2f3900e75dd4" />
+
+
 ---
 
 ## 9.d Local Storage
