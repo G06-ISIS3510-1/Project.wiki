@@ -111,6 +111,9 @@ Local storage strategies were implemented to persist specific data on the device
 | 5 | Flutter  | Ride Creation Draft                | Hive              | Stores the latest CreateRideScreen form locally as a draft so the driver can recover unsent ride data and retry publishing when connectivity is restored.                          | Martin       |
 | 6 | Flutter  | Wallet Snapshot                    | Hive              | Stores the latest wallet summary locally so WalletScreen can still display cached balance and recent wallet information when the network is unavailable.                           | Martin       |
 | 7 | Kotlin  | Profile Metrics       | App-specific local storage | Stores user metrics such as Trust score, number of rides, rating, and points locally to provide quick access and fallback when offline.                                                              | Mauricio     |
+| 8 | Kotlin | Frequent Destinations Analytics Snapshot | App-specific local storage | Stores frequent destinations using a structured list (List<DestinationFrequency>) or JSON representation, enabling reuse of analytics results without network dependency. | Samara |
+| 9 | Kotlin | Weekly Usage Event Queue | App-specific local storage | Stores Near Rides usage events using a list-based event queue (List<UsageEvent>), allowing offline tracking and later synchronization with the backend. | Samara |
+| 10 | Kotlin | Navigation Intent State Persistence | App-specific local storage | Stores the last selected destination using a key-value structure (e.g., SharedPreferences), preserving navigation context for retry scenarios. | Samara |
 
 ---
 
@@ -141,9 +144,7 @@ Caching mechanisms were implemented to reduce latency, improve responsiveness, a
 | 4 | Flutter  | Wallet Summary Cache      | Key-value snapshot / HashMap | Caches the latest wallet summary snapshot to reduce repeated reads and provide a fast fallback when connectivity is limited.                         | Martin      |
 | 5 | Kotlin   | Recently Used Users and Reviews Cache            | LRU using ArrayMap<K, E> | Stores recently accessed users and their reviews using an LRU strategy to improve access time and reduce repeated data fetching. | Mauricio    |
 | 6 | Kotlin | Nearby Rides Context Cache | LRU (in-memory) | Stores recent nearby rides using an LRU cache (LruCache<Key, List<Ride>>), keeping the most recently used results and evicting older ones when capacity is exceeded. | Samara |
-| 7 | Kotlin | Frequent Destinations Analytics Snapshot | App-specific local storage | Stores frequent destinations using a structured list (List<DestinationFrequency>) or JSON representation, enabling reuse of analytics results without network dependency. | Samara |
-| 8 | Kotlin | Weekly Usage Event Queue | App-specific local storage | Stores Near Rides usage events using a list-based event queue (List<UsageEvent>), allowing offline tracking and later synchronization with the backend. | Samara |
-| 9 | Kotlin | Navigation Intent State Persistence | App-specific local storage | Stores the last selected destination using a key-value structure (e.g., SharedPreferences), preserving navigation context for retry scenarios. | Samara |
+
 
 ---
 
