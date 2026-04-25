@@ -45,7 +45,7 @@ This wiki documents our progress for Sprint 3, where the team focused on making 
 | 3 | How are the amount of rides distributed along the day?           | Type 4 | Raul        |
 | 4 | How many rides are performed per day?                            | Type 1 | Jorge       |
 | 5 | How often do passengers use the Rides Near Me feature in a week? | Type 3 | Samara      |
-
+| 6 | How long does a ride stay open after being published before it is completed or canceled? | Type 3 | Andrés |
 ---
 
 ## 9.c Eventual Connectivity
