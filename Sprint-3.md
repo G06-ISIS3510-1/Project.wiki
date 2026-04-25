@@ -18,7 +18,12 @@ This wiki documents our progress for Sprint 3, where the team focused on making 
 | 4 | Add Review and Rating                | Allows users to provide ratings and feedback for their drivers after a trip (Kotlin).                                                           | 5 | Context-Aware Nearby recomendation rides| Displays nearby rides dynamically based on the user’s real-time location.                      |
 | 6 | Frequent Destinations | Identifies and shows the user’s most frequently visited destinations using stored analytics. This is a Type 2 functionality. |
 | 7 | Forgot Password (Authentication)         | Enables users to securely recover their account password through an external authentication service.                                |
-| 8 | External Navigation Integration               | Connects the app with external navigation providers like Google Maps or Waze for route guidance..                                                           |
+| 8 | External Navigation Integration               | Connects the app with external navigation providers like Google Maps or Waze for route guidance.                                                           |
+| 9 | Institutional Login + Session Persistence | Allows secure authentication using Uniandes institutional accounts with Firebase Auth, maintaining session restoration and persistent login state across app restarts. |
+| 10 | Driver Reliability Score (Smart Feature) | Calculates and displays a driver trust score based on completed rides and late cancellations. The score is backend-driven using Firebase Cloud Functions and exposed reactively to the app. |
+| 11 | Origin Autocomplete + Current Location Suggestion | Improves Create Ride by allowing users to autocomplete their origin using text suggestions and quickly select their current GPS location. This is the main sensor-based functionality. |
+| 12 | Create Ride | Allows drivers to publish rides by defining origin, destination, departure time, available seats, and additional ride details. |
+| 13 | Ride Search and Booking | Allows passengers to search available rides, filter options, and reserve/book rides directly from the app. |
 
 ### Flutter
 
