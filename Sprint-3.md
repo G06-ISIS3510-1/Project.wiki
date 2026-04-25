@@ -76,15 +76,15 @@ Eventual connectivity strategies were implemented to keep the application useful
 
 <img width="1024" height="190" alt="image" src="https://github.com/user-attachments/assets/25661653-fe1b-4182-9e74-e0eddddfb472" />
 
-#### Ride search screen
+#### Scenario 2
 
 <img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/5d251f64-fceb-4b3d-ad8b-2f3900e75dd4" />
 
-#### Ride details screen
+#### Scenario 3
 
 <img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/bc4c3de6-a47e-49e8-8a7c-c2193811338f" />
 
-#### Dashboard screen
+#### Scenario 4
 
 <img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/e06f8257-b8df-4fe2-bef7-04f70c0c405c" />
 
