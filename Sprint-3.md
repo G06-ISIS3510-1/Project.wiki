@@ -169,6 +169,7 @@ Multi-threading and asynchronous processing strategies were applied to improve p
 | 5 | Flutter  | Parallel loading in Active Ride           | Loads ride details, ride applications, and payment-related state concurrently using `Future.wait` to reduce waiting time in ActiveRideScreen.                       | Martin      |
 | 6 | Kotlin   | Multithreading in Habit-Based Notifications | Implemented multiple coroutines using Dispatchers.IO for data access and synchronization, Dispatchers.Default for behavior pattern analysis, and Dispatchers.Main for triggering notifications. This ensures non-blocking execution and efficient background processing. | Mauricio    |
 | 7 | Kotlin | Nearby Rides Async Data Loader | Implementation of Kotlin coroutines to handle location retrieval and backend requests asynchronously (Dispatchers.IO), ensuring the UI thread is not blocked and providing a smooth user experience. | Samara |
+| 8 | Kotlin | Reactive trust score observation and deferred backend synchronization | Uses Kotlin Coroutines with `Dispatchers.IO`, `Flow`, and `callbackFlow` to observe trust score updates and process ride cancellation asynchronously without blocking the UI. When a driver cancels a ride, the repository updates Firestore on a background thread, waits for Cloud Functions to recompute the trust score, and then emits the updated `trustScores/{userId}` snapshot reactively to the ViewModel and UI. This ensures backend-driven consistency while keeping the interface responsive. | Andrés |
 ---
 
 ## 9.f Caching
@@ -183,7 +184,7 @@ Caching mechanisms were implemented to reduce latency, improve responsiveness, a
 | 4 | Flutter  | Wallet Summary Cache      | Key-value snapshot / HashMap | Caches the latest wallet summary snapshot to reduce repeated reads and provide a fast fallback when connectivity is limited.                         | Martin      |
 | 5 | Kotlin   | Recently Used Users and Reviews Cache            | LRU using ArrayMap<K, E> | Stores recently accessed users and their reviews using an LRU strategy to improve access time and reduce repeated data fetching. | Mauricio    |
 | 6 | Kotlin | Nearby Rides Context Cache | LRU (in-memory) | Stores recent nearby rides using an LRU cache (LruCache<Key, List<Ride>>), keeping the most recently used results and evicting older ones when capacity is exceeded. | Samara |
-
+| 7 | Kotlin | Trust Score Snapshot Cache | Last-value cache + Firestore snapshot invalidation | Stores the latest observed `DriverTrustScore` locally to provide fast rendering in Profile and Active Ride screens without waiting for a new network fetch. The cache is updated reactively through Firestore `addSnapshotListener` wrapped in `Flow`, and invalidated automatically when a newer `trustScores/{userId}` snapshot arrives. Firestore remains the source of truth; the cache only improves responsiveness and offline continuity. | Andrés |
 
 ---
 
