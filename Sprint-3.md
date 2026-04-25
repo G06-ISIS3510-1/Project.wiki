@@ -199,7 +199,7 @@ Caching mechanisms were implemented to reduce latency, improve responsiveness, a
 
 ## Ethics Video
 
-[Link](https://youtu.be/33DPaCLGWgQ)
+[Link](https://youtu.be/_AOxj0L-j-o)
 
 ---
 
