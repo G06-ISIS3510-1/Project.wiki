@@ -92,6 +92,23 @@ Eventual connectivity strategies were implemented to keep the application useful
 
 <img width="1024" alt="image" src="https://github.com/user-attachments/assets/13e3dd7f-6090-4987-afbf-891fed28154f" />
 
+#### Scenario 10
+
+<img width="1024" alt="Scenario 10" src="https://github.com/user-attachments/assets/6ab7756c-2e19-4e99-b6a8-4940a1e231a2" />
+
+#### Scenario 11
+
+<img width="1024" alt="Scenario 11" src="https://github.com/user-attachments/assets/46a05bba-29e4-49a5-bac4-af1fc9ee4b37" />
+
+
+#### Scenario 12
+
+<img width="1024" alt="Scenario 12" src="https://github.com/user-attachments/assets/ac6a5604-8c2c-4690-abec-73c2a6691ffe" />
+
+#### Scenario 13
+
+<img width="1024" alt="Scenario 13" src="https://github.com/user-attachments/assets/b2f9b7f6-8ee7-4ba7-9d3f-26b821154e86" />
+
 #### Scenario 14
 
 <img width="1024" alt="image" src="https://github.com/user-attachments/assets/3946a024-59a0-419a-a32a-7aa9fe729df8" />
