@@ -15,7 +15,10 @@ This wiki documents our progress for Sprint 3, where the team focused on making 
 | 1 | Habit-Based Notifications            | Sends notifications based on user behavior patterns and usage times to improve engagement. This is a Type 2 functionality.                      |
 | 2 | Context-Aware Dark Mode (Time-Based) | Automatically adjusts the app theme based on time of day (Flutter) or based on the light (Kotlin) to improve user experience and accessibility. |
 | 3 | Role Change authentication           | Enables users to switch between passenger and driver roles dynamically, adapting the app behavior accordingly.                                  |
-| 4 | Add Review and Rating                | Allows users to provide ratings and feedback for their drivers after a trip (Kotlin).                                                           |
+| 4 | Add Review and Rating                | Allows users to provide ratings and feedback for their drivers after a trip (Kotlin).                                                           | 5 | Context-Aware Nearby recomendation rides| Displays nearby rides dynamically based on the user’s real-time location.                      |
+| 6 | Frequent Destinations | Identifies and shows the user’s most frequently visited destinations using stored analytics. This is a Type 2 functionality. |
+| 7 | Forgot Password (Authentication)         | Enables users to securely recover their account password through an external authentication service.                                |
+| 8 | External Navigation Integration               | Connects the app with external navigation providers like Google Maps or Waze for route guidance..                                                           |
 
 ### Flutter
 
@@ -36,6 +39,7 @@ This wiki documents our progress for Sprint 3, where the team focused on making 
 | 2 | How are passengers engaging with the post-ride feedback feature? | Type 3 | Mauricio    |
 | 3 | How are the amount of rides distributed along the day?           | Type 4 | Raul        |
 | 4 | How many rides are performed per day?                            | Type 1 | Jorge       |
+| 5 | How often do passengers use the Rides Near Me feature in a week? | Type 3 | Samara      |
 
 ---
 
