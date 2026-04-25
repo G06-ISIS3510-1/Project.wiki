@@ -67,7 +67,7 @@ Eventual connectivity strategies were implemented to keep the application useful
 | 16 | Tracking usage of "Rides Near Me" while offline | The system records how often the user interacts with the "Rides Near Me" feature during the week. | **Offline-first (local storage then sync)**: Stores usage events locally when offline and synchronizes them with the backend once connection is restored. | Samara |
 | 17 | No connectivity during password recovery | The user attempts to recover their password from the authentication screen without internet connection. | **Network-only**: Blocks the request and informs the user that an internet connection is required to proceed. | Samara |
 | 18 | No connectivity when opening external navigation | The user tries to open navigation in an external provider like Google Maps or Waze. | **Persistent state + retry**: Stores the destination locally and allows the user to retry navigation once connection is restored. | Samara |
-   
+| 19 | No connectivity on ride cancellation and trust score update | The driver cancels a ride while the device has no internet connection or the connection becomes unstable right after confirming the cancellation. This is critical because cancellations affect other students, trust score penalties, and cancellation analytics (BQ6). | **Offline-first command queue with deferred backend sync**: The app stores the cancellation locally as a `PENDING` action, immediately reflects the intent in the UI, and synchronizes it automatically when connectivity returns using background retry. Once the cancellation reaches Firestore, Cloud Functions recalculate the Driver Reliability Score and generate the analytics event in `analytics_ride_cancellations`. The client does not calculate the trust score offline; it waits for the backend-generated update and then consumes the new `trustScores/{userId}` snapshot. | Andrés |
 ---
 
 ### Eventual Connectivity Diagrams
@@ -152,6 +152,7 @@ Local storage strategies were implemented to persist specific data on the device
 | 8 | Kotlin | Frequent Destinations Analytics Snapshot | App-specific local storage | Stores frequent destinations using a structured list (List<DestinationFrequency>) or JSON representation, enabling reuse of analytics results without network dependency. | Samara |
 | 9 | Kotlin | Weekly Usage Event Queue | App-specific local storage | Stores Near Rides usage events using a list-based event queue (List<UsageEvent>), allowing offline tracking and later synchronization with the backend. | Samara |
 | 10 | Kotlin | Navigation Intent State Persistence | App-specific local storage | Stores the last selected destination using a key-value structure (e.g., SharedPreferences), preserving navigation context for retry scenarios. | Samara |
+| 11 | Kotlin | Pending Ride Cancellation Queue | Room (local database) | Stores ride cancellation actions as structured pending commands with fields such as `rideId`, `driverId`, `scheduledStartAt`, `status (PENDING / SYNCED / FAILED)`, and retry metadata. This prevents critical cancellations from being lost when the device is offline and allows automatic synchronization when connectivity returns. Once synced, backend Cloud Functions generate the trust score penalty and analytics event (BQ6). | Andrés |
 
 ---
 
