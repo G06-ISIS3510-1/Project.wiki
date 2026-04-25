@@ -74,45 +74,45 @@ Eventual connectivity strategies were implemented to keep the application useful
 
 #### Scenario 1
 
-<img width="1024" height="190" alt="image" src="https://github.com/user-attachments/assets/25661653-fe1b-4182-9e74-e0eddddfb472" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/25661653-fe1b-4182-9e74-e0eddddfb472" />
 
 #### Scenario 2
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/5d251f64-fceb-4b3d-ad8b-2f3900e75dd4" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/5d251f64-fceb-4b3d-ad8b-2f3900e75dd4" />
 
 #### Scenario 3
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/bc4c3de6-a47e-49e8-8a7c-c2193811338f" />
+<img width="1024"  alt="image" src="https://github.com/user-attachments/assets/bc4c3de6-a47e-49e8-8a7c-c2193811338f" />
 
 #### Scenario 4
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/e06f8257-b8df-4fe2-bef7-04f70c0c405c" />
+<img width="1024"  alt="image" src="https://github.com/user-attachments/assets/e06f8257-b8df-4fe2-bef7-04f70c0c405c" />
 
 #### Scenario 5
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/13e3dd7f-6090-4987-afbf-891fed28154f" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/13e3dd7f-6090-4987-afbf-891fed28154f" />
 
 #### Scenario 14
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/3946a024-59a0-419a-a32a-7aa9fe729df8" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/3946a024-59a0-419a-a32a-7aa9fe729df8" />
 
 #### Scenario 15
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/14e27126-8329-4e35-ba35-34e96695ba1d" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/14e27126-8329-4e35-ba35-34e96695ba1d" />
 
 #### Scenario 16
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/de6b6d99-d228-488a-a3ba-08f2c005d893" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/de6b6d99-d228-488a-a3ba-08f2c005d893" />
 
 
 #### Scenario 17
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/3c442ee6-42e8-4652-9908-d626a979e79e" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/3c442ee6-42e8-4652-9908-d626a979e79e" />
 
 
 #### Scenario 18
 
-<img width="1024" height="300" alt="image" src="https://github.com/user-attachments/assets/68f30c15-4855-43cd-8386-6fb3e6285d6d" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/68f30c15-4855-43cd-8386-6fb3e6285d6d" />
 
 
 
