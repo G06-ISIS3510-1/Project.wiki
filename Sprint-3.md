@@ -205,6 +205,10 @@ Caching mechanisms were implemented to reduce latency, improve responsiveness, a
 
 ## Repo links
 
+* [Kotlin](https://github.com/G06-ISIS3510-1/Kotlin/tree/main) (main branch)
+* [Flutter](https://github.com/G06-ISIS3510-1/Flutter)
+
+
 ---
 
 ## Contribution table
