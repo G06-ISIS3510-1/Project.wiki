@@ -126,7 +126,7 @@ Multi-threading and asynchronous processing strategies were applied to improve p
 | 4 | Flutter  | Parallel bootstrap in Ride Details/Payment | Loads ride, application, and payment record concurrently using `Future.wait` and guarded futures, allowing the UI to render partial valid data when one source fails. | Jorge       |
 | 5 | Flutter  | Parallel loading in Active Ride           | Loads ride details, ride applications, and payment-related state concurrently using `Future.wait` to reduce waiting time in ActiveRideScreen.                       | Martin      |
 | 6 | Kotlin   | Multithreading in Habit-Based Notifications | Implemented multiple coroutines using Dispatchers.IO for data access and synchronization, Dispatchers.Default for behavior pattern analysis, and Dispatchers.Main for triggering notifications. This ensures non-blocking execution and efficient background processing. | Mauricio    |
-
+| 7 | Kotlin | Nearby Rides Async Data Loader | Implementation of Kotlin coroutines to handle location retrieval and backend requests asynchronously (Dispatchers.IO), ensuring the UI thread is not blocked and providing a smooth user experience. | Samara |
 ---
 
 ## 9.f Caching
