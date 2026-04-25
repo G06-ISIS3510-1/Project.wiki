@@ -109,6 +109,7 @@ Caching mechanisms were implemented to reduce latency, improve responsiveness, a
 | 2 | Flutter  | Ride Details Cache        | LRU memory cache + Hive     | Caches ride details by `rideId` for fast access and offline reading, with invalidation by version, expiration, and `rideId` mismatch.                | Jorge       |
 | 3 | Flutter  | Ride Creation Draft Cache | Serialized JSON snapshot    | Caches the latest CreateRideScreen draft locally so form progress is preserved and can be restored after interruptions or offline sessions.          | Martin      |
 | 4 | Flutter  | Wallet Summary Cache      | Key-value snapshot / HashMap | Caches the latest wallet summary snapshot to reduce repeated reads and provide a fast fallback when connectivity is limited.                         | Martin      |
+| 5 | Kotlin   | Recently Used Users and Reviews Cache            | LRU using ArrayMap<K, E> | Stores recently accessed users and their reviews using an LRU strategy to improve access time and reduce repeated data fetching. | Mauricio    |
 
 ---
 
