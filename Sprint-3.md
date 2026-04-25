@@ -75,12 +75,13 @@ Local storage strategies were implemented to persist specific data on the device
 
 | № | Platform | Strategy                           | Storage           | Description                                                                                                                                                                        | Group Member |
 | - | -------- | ---------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1 | Flutter  | Dark Mode preferences              | SharedPreferences | Saves user theme preferences locally.                                                                                                                                              | Raul         |
+| 1 | Flutter  | Dark Mode preferences              | SharedPreferences | Saves user theme preferences locally.                                                                                                                                              | Raul (Flutter) / Mauricio (Kotlin) |
 | 2 | Flutter  | Last Ride Search Restoration       | SharedPreferences | Stores the last successful ride search as a versioned JSON snapshot under `rides_search_cache_v1`, including filters, timestamp, and complete serialized results.                  | Jorge        |
 | 3 | Flutter  | Payment Verification Pending State | SharedPreferences | Stores a temporary versioned payment verification state using a composed key with `rideId` and `passengerId`, allowing uncertain checkout results to be reconciled later.          | Jorge        |
 | 4 | Flutter  | Ride History Local Database        | SQLite            | Stores ride history locally with a relational schema, allowing ordered queries by user, role, date, ride status, and preventing duplicates through `UNIQUE(rideId, userId)`.        | Jorge        |
 | 5 | Flutter  | Ride Creation Draft                | Hive              | Stores the latest CreateRideScreen form locally as a draft so the driver can recover unsent ride data and retry publishing when connectivity is restored.                          | Martin       |
 | 6 | Flutter  | Wallet Snapshot                    | Hive              | Stores the latest wallet summary locally so WalletScreen can still display cached balance and recent wallet information when the network is unavailable.                           | Martin       |
+| 7 | Kotlin  | Profile Metrics       | App-specific local storage | Stores user metrics such as Trust score, number of rides, rating, and points locally to provide quick access and fallback when offline.                                                              | Mauricio     |
 
 ---
 
