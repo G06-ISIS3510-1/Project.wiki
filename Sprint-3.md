@@ -137,6 +137,10 @@ Eventual connectivity strategies were implemented to keep the application useful
 <img width="1024" alt="image" src="https://github.com/user-attachments/assets/68f30c15-4855-43cd-8386-6fb3e6285d6d" />
 
 
+#### Scenario 19
+
+<img width="1200" height="500" alt="Estrategia" src="https://github.com/user-attachments/assets/657a57fb-d98f-41d1-a630-7e06ac94a2dd" />
+
 
 
 ---
