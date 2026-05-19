@@ -1,0 +1,545 @@
+## 0. Team and Platform Distribution
+
+Each Flutter member ships **one Sprint 4 feature** that covers **all four strategy columns** (multi-threading, local storage, caching, eventual connectivity) and delivers **two new views**. The Kotlin team mirrors this structure for their three features.
+
+| Member | Platform | Sprint 4 feature | Views (S4, ×2) | New BQ (S4) | Micro-optimization target |
+| --- | --- | --- | --- | --- | --- |
+| Jorge Bustamante | Flutter | **Help Center & FAQ** | `HelpCenterScreen`, `HelpArticleScreen` | BQ-J4 (Type 3) — % of help sessions resolved without contacting support | `RidesSearchScreen` list rendering |
+| Martín Del Gordo | Flutter | **Saved Destinations & Trip Planner** | `SavedDestinationsScreen`, `SavedDestinationDetailScreen` | BQ-M4 (Type 4) — Most-saved destinations across users | `DashboardScreen` cold start + first frame |
+| Raúl Insuasty | Flutter | **Smart Notifications & Inbox** | `NotificationInboxScreen`, `NotificationPreferencesScreen` | BQ-R4 (Type 3) — Notification open-rate within 1 h by category | `ReviewsScreen` image-heavy lists |
+| Mauricio Urrego | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
+| Samara Martínez | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
+| Andrés Neira | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
+
+> **Coverage matrix per Flutter feature.** Each row below collects ≥1 strategy in every column — so the grader can verify any of the three features against any single column.
+
+| Member / Feature | Multi-threading | Local Storage | Caching | EvC |
+| --- | --- | --- | --- | --- |
+| **Jorge — Help Center & FAQ** | `Isolate.spawn` for fuzzy search index + `Stream` for live FAQ updates + `Future.wait` + `async/await` | Hive (articles + bookmarks) + SharedPreferences (last query) | `MemoryLruCache<String, HelpArticle>` cap = 30 + `cached_network_image` for article images | Full offline browse once seeded, queued feedback + bookmarks reconciled on reconnect |
+| **Martín — Saved Destinations** | `Isolate.spawn` for haversine distance batch + `Stream` from sqflite watch + `Future.wait` + `compute()` for JSON batches | SQLite (`saved_destinations`) + SharedPreferences (last quick-pick) | `LinkedHashMap<String, double>` cap = 64 LRU for distances + `cached_network_image` for thumbnails | Offline-first writes (`pending_sync=1`), `SavedDestinationsSyncWorker` flushes on reconnect |
+| **Raúl — Smart Notifications** | Firestore `Stream` + `Isolate.spawn` for categorization + `Future.wait` + `async/await` | Hive (`notifications_inbox_box_v1`) + SharedPreferences (preferences/quiet hours) | `MemoryLruCache<String, NotificationDetail>` cap = 50 + `cached_network_image` for avatars | Offline browse from Hive, queued mark-read/archive, reconcile on reconnect |
+
+---
+
+## 1. Value Proposition (Sprint 4 — Wiki §2, max 10 pts)
+
+> Draft justification. Edit before delivery if any number changes.
+
+Wheels is a campus-first ride-sharing platform for Uniandes that turns daily commuting between students into a safer, cheaper, and more predictable experience. The value proposition crystallized after the Sprint 2/3 implementation work and is grounded in four pillars that map directly to features and business questions already shipped:
+
+1. **Trusted community over open marketplace.** Through institutional login and the backend-driven Driver Reliability Score (S2, S3), the app filters interactions to verified peers and penalizes unreliable behavior automatically. BQs Q6 (cancellations), Q10 (post-ride rating adoption), and the Sprint 3 BQ on ride open-time give us measurable trust signals.
+2. **Resilient by design.** Sprint 3 added eventual-connectivity strategies on every critical screen (search, details, dashboard, payment, create-ride, active-ride, wallet, withdrawal). Users can plan and recover work even on the unreliable Uniandes mobile networks — competitors in this niche generally fail closed.
+3. **Insight-driven product loop.** A single analytics pipeline (Firestore → Power Query → Looker Studio) powers all BQs in a unified dashboard. This lets us tune ranking, notifications, and reliability scoring with live behavioral evidence instead of guesswork (S2 BQs answer "who", S3 BQs answer "when/how often", S4 BQs answer "what users prefer and what monetizes").
+4. **Sticky engagement and reduced churn.** Sprint 4 adds three engagement multipliers — *Help Center & FAQ* (Jorge) so onboarding friction stops at the first article instead of at a support ticket, *Saved Destinations* (Martín) so frequent routes become one-tap actions, and *Smart Notifications & Inbox* (Raúl) so users don't lose context across sessions. Together they raise repeat-use without raising operational cost.
+
+**Revenue model (planned, not yet billed):** transactional commission on completed paid rides (already routed via Mercado Pago), and a future *Wheels Pro* tier for drivers that unlocks deeper earnings analytics and notification targeting. Collected data so far (rides, cancellations, ratings, search queries, saved destinations, notification open events, help-session resolution) is the moat that keeps the loop honest.
+
+---
+
+## 2. Sprint 4 Deliverable Overview
+
+| Wiki section | Sprint 4 requirement | Owner | Status |
+| --- | --- | --- | --- |
+| §1 Value proposition | 10 pts | Jorge (draft) | ⚠️ Draft, review with team |
+| §3 Sprint 4 features (6 features, each with ≥2 views and 4-column coverage) | 80 pts | All members | 🔲 Flutter spec'd, Kotlin TODO |
+| §4 Sprint 4 new views (≥6 across platforms) | 15 pts | All members | 🔲 Flutter spec'd, Kotlin TODO |
+| §5 Sprint 4 new BQs (6 new BQs in one Looker dashboard) | 20 pts | All members + Martín (pipeline) | 🔲 Flutter spec'd, Kotlin TODO |
+| §6 Micro-optimization (profiler before/after) | 40 pts | All members | 🔲 To execute |
+| §9 Consolidated feature list (S2 + S3 + S4) | bloqueante | Jorge | ⚠️ Drafted |
+| §10–§14 Consolidated EvC / Local Storage / Multi-threading / Caching | bloqueante | Jorge | ⚠️ Drafted |
+| §15 Distribution (APK + Firebase) | bloqueante | TBD | 🔲 TODO |
+| §16 Ethics video | 46 pts | TBD | 🔲 TODO |
+
+---
+
+## 3. Sprint 4 — New Features (max 80 pts)
+
+Each Flutter feature below exercises **all four** strategy columns (Multi-threading, Local Storage, Caching, EvC) and ships **two new views**.
+
+### 3.1 Flutter (Jorge, Martín, Raúl)
+
+#### Feature F-S4-1 — Help Center & FAQ (Jorge)
+
+**New views (×2).**
+- `lib/features/help/presentation/screens/help_center_screen.dart` — search bar (debounced 300 ms), category grid (Account, Payments, Rides, Safety, Drivers), "Recently viewed" strip, "Most helpful" list, and an explicit "Contact support" CTA.
+- `lib/features/help/presentation/screens/help_article_screen.dart` — article body with embedded images, "was this helpful? 👍 / 👎" feedback row, "Related articles" list, and a back-to-search action.
+
+**What it does and why it is new.** No FAQ existed before Sprint 4. The Help Center reduces support load and acts as the entry point for BQ-J4 (proportion of help sessions that resolve without escalating to "contact support"). It is fully offline-readable once seeded.
+
+##### Multi-threading strategy (rubric: Stream 5 + Isolates 10 + Future 5 + Future+handler+async/await 10 = 30 pts)
+
+- **`Isolate.spawn`** builds a fuzzy search index over all cached articles on first launch (or when the article corpus changes); subsequent searches dispatch the query into the isolate and receive a ranked list of `articleId`s. The isolate exchanges `SendPort`/`ReceivePort` messages with the UI isolate; only the resulting score-sorted ids cross the boundary.
+- **`Stream<List<HelpArticle>>`** subscribed to Firestore `help_articles` for live FAQ updates and editorial fixes.
+- **`Future.wait`** loads in parallel: cached articles (Hive), user bookmarks (Hive), categories (Hive), and last search query (SharedPreferences).
+- **`async/await` + per-source handler** wraps individual article fetches and feedback submissions, surfacing error/loading state to the UI without coupling sources.
+
+##### Local storage strategy (rubric: Hive 5 + SharedPreferences 5 = 10 pts)
+
+- **Hive box `help_articles_box_v1`** stores the article corpus (titles, slugs, bodies in Markdown, category, last-updated timestamp, image URLs). Indexed in-memory by category and slug.
+- **Hive box `help_bookmarks_box_v1`** stores user bookmarks (article id, savedAt, `pending_sync` flag).
+- **Hive list `pending_help_feedback`** queues offline "was this helpful?" votes.
+- **SharedPreferences key `help_last_query:<userId>`** stores the last typed query so the user resumes where they left off.
+
+##### Caching strategy (rubric: LRU 10 + image library 5 = 15 pts)
+
+- **`MemoryLruCache<String, HelpArticle>`** from `lib/shared/cache/memory_lru_cache.dart` with `capacity = 30`. Justification: a help session typically visits 3–8 articles; 30 keeps the entire session hot across back-navigations and any related-article taps without bloating memory. `get()` promotes to most-recent; `put()` evicts least-recent when over capacity. Invalidation: any Firestore update for an article id evicts the entry; on re-read the fresh body is re-cached.
+- **`cached_network_image`** for embedded article images with `memCacheWidth: 800` and a `placeholder` widget for graceful loading.
+
+##### Eventual connectivity strategy
+
+- Once the article corpus is seeded into Hive, the entire Help Center is **fully browsable offline** (search, read, related articles, bookmarks).
+- "Was this helpful?" votes and new bookmarks are written to local Hive immediately and queued into `pending_help_feedback` / `pending_help_bookmarks`; `HelpFeedbackSyncWorker` flushes them on reconnect with retry-with-backoff.
+- Article updates from the Firestore stream merge into Hive only when online; offline reads stay on the last known good version.
+
+##### Files to create
+
+- `lib/features/help/domain/entities/help_article.dart`
+- `lib/features/help/domain/entities/help_category.dart`
+- `lib/features/help/domain/entities/help_feedback.dart`
+- `lib/features/help/data/models/help_article_model.dart`
+- `lib/features/help/data/datasources/help_local_datasource.dart` (Hive)
+- `lib/features/help/data/datasources/help_remote_datasource.dart` (Firestore)
+- `lib/features/help/data/datasources/help_preferences_local_datasource.dart` (SharedPreferences)
+- `lib/features/help/data/cache/help_articles_lru_cache.dart`
+- `lib/features/help/data/isolates/help_search_index_isolate.dart`
+- `lib/features/help/data/sync/help_feedback_sync_worker.dart`
+- `lib/features/help/data/seed/help_articles_seed.dart` (initial corpus of ~20 markdown articles)
+- `lib/features/help/data/repositories/help_repository_impl.dart`
+- `lib/features/help/presentation/providers/help_providers.dart`
+- `lib/features/help/presentation/screens/help_center_screen.dart`
+- `lib/features/help/presentation/screens/help_article_screen.dart`
+- `lib/features/help/presentation/widgets/help_category_card.dart`
+- `lib/features/help/presentation/widgets/help_article_tile.dart`
+- Register Hive boxes in `lib/shared/storage/app_hive.dart`
+- Add `cached_network_image` to `pubspec.yaml`
+- Add routes in `lib/router/app_routes.dart` + `app_router.dart`
+
+---
+
+#### Feature F-S4-2 — Saved Destinations & Trip Planner (Martín)
+
+**New views (×2).**
+- `lib/features/saved_destinations/presentation/screens/saved_destinations_screen.dart` — CRUD list of favorite destinations sorted by recency / use count; quick-add from current location; swipe-to-delete.
+- `lib/features/saved_destinations/presentation/screens/saved_destination_detail_screen.dart` — single destination view with usage stats (last 5 visits, total ride count, average price), a small route preview from current location, and an action button that prefills `CreateRideScreen` / `RidesSearchScreen` with the destination.
+
+**What it does and why it is new.** Sprint 3's "Last Ride Search Restoration" stored only the most recent search. This is a managed collection per user, persisted across sessions with full CRUD, offline-first writes, and a deferred sync to Firestore. Powers BQ-M4.
+
+##### Multi-threading strategy
+
+- **`Isolate.spawn`** for haversine-distance batch: when the user opens the list, distances from current location to every saved destination are computed in an isolate (cheap per item, but the list can grow + we want to keep the UI buttery on scroll).
+- **`Stream<List<SavedDestination>>`** exposed by the local repository via a `StreamController` re-emitting on every SQLite write.
+- **`Future.wait`** bootstraps in parallel: SQLite read, current GPS location, last quick-pick from SharedPreferences.
+- **`compute()`** is used for JSON encoding/decoding of sync batches when flushing pending writes to Firestore (off the UI isolate).
+
+##### Local storage strategy
+
+- **SQLite (`sqflite`)** table `saved_destinations` with relational schema:
+  - columns `(id INTEGER PK, user_id TEXT, name TEXT, address TEXT, lat REAL, lng REAL, created_at INTEGER, last_used_at INTEGER, use_count INTEGER, remote_id TEXT, pending_sync INTEGER DEFAULT 0)`;
+  - indexes on `(user_id, last_used_at DESC)` and `(user_id, use_count DESC)` for the two list orderings;
+  - `UNIQUE(user_id, address)` prevents duplicates per user.
+- **SharedPreferences key `saved_destinations_last_pick:<userId>`** stores the most-recently picked destination id for one-tap prefill on `CreateRideScreen` / `RidesSearchScreen`.
+
+##### Caching strategy
+
+- **`LinkedHashMap<String, double>` capped at 64 entries** acting as an LRU for computed haversine distances keyed by `<destinationId>:<locationBucketLatLng>` (location bucketed to ~100 m grid so small GPS jitter does not invalidate the cache). Justification: most users have ≤ 20 saved destinations × ~3 typical campus locations = ~60 hot entries; 64 covers that with low memory footprint. LRU eviction on `put` when size > 64. Invalidation when the user moves into a new 100 m bucket or when a destination's lat/lng changes.
+- **`cached_network_image`** for destination thumbnails (Google Places photo or user-uploaded image) with `memCacheWidth/Height` matched to the tile size.
+
+##### Eventual connectivity strategy
+
+- Offline-first writes: add/edit/delete update SQLite immediately and set `pending_sync = 1`.
+- `SavedDestinationsSyncWorker` listens to `connectivityStatusProvider`. On reconnect, it streams pending rows to `users/{uid}/saved_destinations` on Firestore and writes back the `remote_id`.
+- Reads are always local — no skew if the user opens the screen offline.
+- Conflict policy: last-write-wins by `last_used_at`. A destination deleted offline but updated remotely is reconciled to the latest `last_used_at`.
+
+##### Files to create
+
+- `lib/features/saved_destinations/domain/entities/saved_destination.dart`
+- `lib/features/saved_destinations/data/models/saved_destination_model.dart`
+- `lib/features/saved_destinations/data/datasources/saved_destinations_local_datasource.dart` (sqflite)
+- `lib/features/saved_destinations/data/datasources/saved_destinations_remote_datasource.dart`
+- `lib/features/saved_destinations/data/sync/saved_destinations_sync_worker.dart`
+- `lib/features/saved_destinations/data/isolates/distance_batch_isolate.dart`
+- `lib/features/saved_destinations/data/cache/saved_destinations_distance_cache.dart`
+- `lib/features/saved_destinations/data/repositories/saved_destinations_repository_impl.dart`
+- `lib/features/saved_destinations/presentation/providers/saved_destinations_providers.dart`
+- `lib/features/saved_destinations/presentation/screens/saved_destinations_screen.dart`
+- `lib/features/saved_destinations/presentation/screens/saved_destination_detail_screen.dart`
+- `lib/features/saved_destinations/presentation/widgets/saved_destination_tile.dart`
+- `lib/features/saved_destinations/presentation/widgets/saved_destinations_chip.dart` (reused in CreateRide / Search)
+- Integrate `SavedDestinationsChip` in `create_ride_screen.dart` and `rides_search_screen.dart`
+- Add routes in router
+
+---
+
+#### Feature F-S4-3 — Smart Notifications & Inbox (Raúl)
+
+**New views (×2).**
+- `lib/features/notifications/presentation/screens/notification_inbox_screen.dart` — categorized list, filter chips per category (ride, payment, system, promo), swipe-to-mark-read, badge count, infinite scroll.
+- `lib/features/notifications/presentation/screens/notification_preferences_screen.dart` — user controls per-category opt-in/opt-out, quiet-hours (do-not-disturb time window), push vs in-app delivery toggle.
+
+**What it does and why it is new.** Sprint 2 sent push notifications based on usage habits. Sprint 3 only scaffolded a `notifications_remote_datasource` without a real inbox UI. Sprint 4 ships an end-to-end inbox: persistent history, user-managed preferences, queued offline actions, and analytics events that feed BQ-R4.
+
+##### Multi-threading strategy
+
+- **`Stream<NotificationEvent>`** subscribed to a Firestore `users/{uid}/notifications` collection via `snapshots()`. Live updates flow into the inbox state via Riverpod `StreamProvider`.
+- **`Isolate.spawn`** runs a dedicated isolate to *categorize and group* the inbox once the local Hive history exceeds 200 entries (sort-by-recency, group-by-category, compute unread counts). The isolate exchanges `SendPort`/`ReceivePort` messages with the UI isolate; only the resulting `InboxView` DTOs cross the boundary.
+- **`Future.wait`** is used for the bootstrap pass that loads in parallel: cached inbox, preferences (SharedPreferences), and the first remote snapshot.
+- **`async/await` + per-source handler** wraps each individual mutation (mark-as-read, archive, snooze) and surfaces error/loading state to the UI without coupling sources.
+
+##### Local storage strategy
+
+- **Hive box `notifications_inbox_box_v1`** stores the durable inbox history (last 200 notifications, each a versioned JSON snapshot with `id`, `category`, `title`, `body`, `senderId`, `senderAvatarUrl`, `deliveredAt`, `readAt`, `archivedAt`).
+- **Hive list `pending_notification_actions`** stores queued offline actions (`mark_read`, `archive`, `snooze`) that flush on reconnection.
+- **SharedPreferences key `notification_preferences:<userId>`** stores per-category toggles, quiet-hours range, and push/in-app preference flags.
+
+##### Caching strategy
+
+- **`MemoryLruCache<String, NotificationDetail>`** from `lib/shared/cache/memory_lru_cache.dart` with `capacity = 50`. Justification: average active user has 10–30 unread notifications; 50 keeps the typical recent set hot for back-navigation without bloating memory. `get()` promotes to most-recent, `put()` evicts least-recent over capacity. Invalidation: any `markAsRead`/`archive` updates the entry in place; remote pushes invalidate by `notificationId`.
+- **`cached_network_image`** for sender avatars with `memCacheWidth: 96` / `memCacheHeight: 96` (matches list-tile render size).
+
+##### Eventual connectivity strategy
+
+- Offline-first read: inbox is fully browsable from Hive even when offline.
+- `markAsRead`, `archive`, and `snooze` are written to Hive immediately and queued in `pending_notification_actions`.
+- `NotificationActionsSyncWorker` listens to `connectivityStatusProvider` and flushes the queue on reconnect (idempotent, retries with exponential backoff).
+- On reconnect, the live `Stream` resumes and reconciles any notifications that arrived during the offline window.
+
+##### Files to create
+
+- `lib/features/notifications/domain/entities/notification_detail.dart`
+- `lib/features/notifications/domain/entities/notification_preferences.dart`
+- `lib/features/notifications/data/models/notification_detail_model.dart`
+- `lib/features/notifications/data/models/notification_preferences_model.dart`
+- `lib/features/notifications/data/datasources/notifications_local_datasource.dart` (Hive)
+- `lib/features/notifications/data/datasources/notification_preferences_local_datasource.dart` (SharedPreferences)
+- `lib/features/notifications/data/cache/notifications_lru_cache.dart`
+- `lib/features/notifications/data/isolates/notifications_categorize_isolate.dart`
+- `lib/features/notifications/data/sync/notification_actions_sync_worker.dart`
+- Update `lib/features/notifications/data/repositories/notifications_repository_impl.dart`
+- `lib/features/notifications/presentation/providers/notifications_inbox_providers.dart`
+- `lib/features/notifications/presentation/screens/notification_inbox_screen.dart`
+- `lib/features/notifications/presentation/screens/notification_preferences_screen.dart`
+- `lib/features/notifications/presentation/widgets/notification_list_tile.dart`
+- `lib/features/notifications/presentation/widgets/notification_category_filter_bar.dart`
+- Register Hive boxes
+- Add routes in router
+
+---
+
+### 3.2 Kotlin (TODO — Mauricio, Samara, Andrés)
+
+| ID | Member | Feature name | Views (×2) | EvC strategy | MT strategy | Local storage | Caching |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| K-S4-1 | Mauricio | **TODO** | **TODO ×2** | **TODO** | **TODO** | **TODO** | **TODO** |
+| K-S4-2 | Samara | **TODO** | **TODO ×2** | **TODO** | **TODO** | **TODO** | **TODO** |
+| K-S4-3 | Andrés | **TODO** | **TODO ×2** | **TODO** | **TODO** | **TODO** | **TODO** |
+
+> **Constraint for the Kotlin team.** Mirror the Flutter coverage: every Kotlin feature should also cover all four columns. Kotlin rubric preferences: multi-threading uses nested coroutines with `Dispatchers.IO` + `Dispatchers.Main`; local-storage prefers Room/SQLite (10 pts); caching prefers `LruCache`/`ArrayMap` with documented capacity/eviction (10 pts); image cache via Glide/Coil/Picasso (5 pts).
+
+---
+
+## 4. Sprint 4 — New Views (max 15 pts)
+
+| ID | Platform | View | Member |
+| --- | --- | --- | --- |
+| V-S4-1 | Flutter | `HelpCenterScreen` | Jorge |
+| V-S4-2 | Flutter | `HelpArticleScreen` | Jorge |
+| V-S4-3 | Flutter | `SavedDestinationsScreen` | Martín |
+| V-S4-4 | Flutter | `SavedDestinationDetailScreen` | Martín |
+| V-S4-5 | Flutter | `NotificationInboxScreen` | Raúl |
+| V-S4-6 | Flutter | `NotificationPreferencesScreen` | Raúl |
+| V-S4-7 | Kotlin | **TODO** | Mauricio |
+| V-S4-8 | Kotlin | **TODO** | Mauricio (or Mauricio's second view) |
+| V-S4-9 | Kotlin | **TODO** | Samara |
+| V-S4-10 | Kotlin | **TODO** | Samara (or her second view) |
+| V-S4-11 | Kotlin | **TODO** | Andrés |
+| V-S4-12 | Kotlin | **TODO** | Andrés (or his second view) |
+
+> Spec requires `views_in_platform_a + views_in_platform_b = X` where X ≥ 6. We are overdelivering on the Flutter side (6 views from 3 members) to maximize the BQ/feature points; the Kotlin team should mirror with 2 per member if time allows, otherwise 1 per member is the minimum.
+
+---
+
+## 5. Sprint 4 — New Business Questions (max 20 pts)
+
+All Sprint 4 BQs are powered by the same analytics pipeline used in Sprint 2/3 (Firestore → Power Query → Looker Studio) and visualized in the **same single Looker Studio dashboard** — that is a hard requirement on the Viva-Voce rubric.
+
+| ID | BQ | Type | Member | Implementation view (App side) | Data source |
+| --- | --- | --- | --- | --- | --- |
+| **BQ-J4** | **What proportion of Help Center sessions resolve without escalating to "contact support"?** | **3** | Jorge | `HelpCenterScreen` footer banner ("This week: 81% solved without support") + Looker tile | `help_events` collection: `help_session_started`, `help_article_viewed`, `help_contact_support_clicked` |
+| BQ-M4 | Which destinations do users most frequently save as favorites? | 4 | Martín | `SavedDestinationsScreen` "Trending on campus" section + Looker tile (bar) | `users/{uid}/saved_destinations` collection group, grouped by normalized address |
+| BQ-R4 | What proportion of in-app notifications are opened by users within 1 hour of delivery, segmented by category and time-of-day? | 3 | Raúl | `NotificationInboxScreen` header strip ("Open-rate this week: 64%") + Looker tile (stacked bar by category × hour-bucket) | `notification_events` collection: `notification_sent` and `notification_opened` events |
+| BQ-K4-1 | **TODO** | TODO | Mauricio | **TODO** | **TODO** |
+| BQ-K4-2 | **TODO** | TODO | Samara | **TODO** | **TODO** |
+| BQ-K4-3 | **TODO** | TODO | Andrés | **TODO** | **TODO** |
+
+**Why BQ-J4 is Type 3.** Type 3 questions in our wiki are explicitly engagement/proportion/time-window metrics (e.g., S2-Q10: "What percentage of users rate after a ride?", S3-Andrés: "How long does a ride stay open before being completed/cancelled?"). BQ-J4 is a clean proportion (`1 − contact_support_clicks / help_sessions_started`) with a clear weekly aggregation; it does not require any predictive or behavioral-pattern modeling, which makes it straightforward to explain during Viva-Voce.
+
+**No overlap with prior sprints.**
+- Sprint 2 BQs: new users/week (Jorge), peak usage time (Martín), cancellation rate (Andrés), rating adoption (Mauricio), top drivers (Raúl), frequent destinations of a single user (Samara).
+- Sprint 3 BQs: ride distribution by time/day (Martín, Raúl), feedback engagement (Mauricio), rides per day (Jorge), Rides-Near-Me usage frequency (Samara), open-time of rides (Andrés).
+- Sprint 4 BQs touch new entities (help articles, saved destinations, notifications) and ask new aggregations.
+
+**Pipeline reminder for the Viva-Voce.** During the demo, each presenter must show: (a) the mobile screen displaying the BQ result, (b) the same number on the Looker Studio tile of the **single shared dashboard**, (c) the Firestore collection that backs the metric. No manual exports, no downloaded CSVs, one dashboard.
+
+---
+
+## 6. Micro-optimization (max 40 pts)
+
+Each Flutter member picks one existing screen (S2/S3), profiles it **before** any change, applies a focused optimization, profiles it **again**, and includes both screenshots + code snippets in this section. Use **Flutter DevTools → Performance** (and **Memory** when relevant) on a release build, on a real Android device.
+
+### 6.1 Jorge — `RidesSearchScreen` list rendering
+
+**Target metric.** Frame build time when scrolling the search results list with 100+ rides (current pain: occasional jank, frame budget breaches > 16 ms).
+
+**Hypothesis.** Tiles rebuild on unrelated state changes (filters, selected sort, connectivity banner). The list lacks `RepaintBoundary` per tile and uses non-`const` widgets in hot paths.
+
+**Plan.**
+1. **Baseline.** Cold-start app, navigate to `RidesSearchScreen`, scroll for 5 seconds, record the Performance Timeline. Screenshot the frame chart, UI thread, and raster thread.
+2. **Apply.**
+   - Wrap the body of each `RideListTile` in `const` constructors where possible (icon row, separators, "from" badges).
+   - Add a `RepaintBoundary` around each tile so list scroll doesn't repaint siblings.
+   - Replace `ref.watch(ridesSearchControllerProvider)` inside the tile with `ref.watch(ridesSearchControllerProvider.select((s) => s.tileDataForId(rideId)))` to narrow the rebuild scope to the data this tile actually uses.
+   - Switch the `ListView` to `ListView.builder` with `itemExtent` (or `prototypeItem`) so off-screen tiles skip layout entirely.
+3. **Post-change profile.** Re-record the same 5-second scroll. Target: median frame ≤ 16 ms, P95 ≤ 25 ms.
+4. **Deliverables in Wiki.** Before/after DevTools screenshots, the diff snippets, measured median + P95 frame times.
+
+### 6.2 Martín — `DashboardScreen` cold start + first frame
+
+**Target metric.** Time-to-first-meaningful-paint on the dashboard (today: many providers fire in `initState`, blocking the first frame).
+
+**Hypothesis.** Non-critical providers (wallet summary, payment history) currently load synchronously alongside critical ones (current ride). The dashboard image header also forces a full-resolution decode on the UI thread.
+
+**Plan.**
+1. **Baseline.** Cold-start app, record the Timeline of `DashboardScreen` first paint via DevTools Performance + Cold-start instrumentation.
+2. **Apply.**
+   - Defer non-critical provider initialization via `WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(...))` after the first frame.
+   - Add `precacheImage` for the dashboard hero image during splash.
+   - Wrap each independent card in a `RepaintBoundary`.
+   - Use `Selector` / `provider.select` for the wallet balance widget so it does not rebuild the whole card on unrelated state changes.
+3. **Post-change profile.** Re-measure cold-start.
+4. **Deliverables in Wiki.** Cold-start time before/after, screenshots of the Timeline frame chart.
+
+### 6.3 Raúl — `ReviewsScreen` image-heavy list
+
+**Target metric.** Rasterizer time and memory used when scrolling the reviews list with avatars.
+
+**Hypothesis.** Avatars are fetched at full Firestore Storage resolution and decoded at device size, producing large bitmaps and rasterizer spikes.
+
+**Plan.**
+1. **Baseline.** Scroll a reviews list with ~30 entries, capture DevTools Performance (rasterizer thread) + Memory snapshot.
+2. **Apply.**
+   - Switch avatars to `cached_network_image` with explicit `memCacheWidth: 96` and `memCacheHeight: 96` (matching the rendered tile size).
+   - Add `RepaintBoundary` around each review tile.
+   - Memoize the static star widget as a `const` widget per rating value.
+3. **Post-change profile.**
+4. **Deliverables in Wiki.** Rasterizer time before/after, memory delta snapshot.
+
+### 6.4 Mauricio / Samara / Andrés — TODO
+
+| Member | Target screen | Strategy | Status |
+| --- | --- | --- | --- |
+| Mauricio | **TODO** | **TODO** | **TODO** |
+| Samara | **TODO** | **TODO** | **TODO** |
+| Andrés | **TODO** | **TODO** | **TODO** |
+
+---
+
+## 7. Sprint 4 — Existing Functionalities With Required Updates
+
+Carry-over fixes from Viva-Voce 2/3 feedback (track here so they are not forgotten):
+
+- [ ] **TODO** — list any feedback received in S3 oral exam that requires re-implementation in S4 (per Sprint 4 spec, point 1).
+
+---
+
+## 8. Distribution — APK + Firebase App Distribution
+
+> **Hard requirement.** Failure to deliver this on time = 0 in deliverable and oral exam (per Sprint 4 spec, point 9).
+
+| Item | Owner | Status |
+| --- | --- | --- |
+| Build signed APK (`./gradlew assembleRelease` from `android/`) | **TODO** | 🔲 |
+| Firebase App Distribution invitation name pattern `isis3510-<team>-flutter-Sprint4` | **TODO** | 🔲 |
+| Add TA gmails (request via Teams channel) | **TODO** | 🔲 |
+| Verify install on a real device (not emulator) | **TODO** | 🔲 |
+| Trial user with usable seed data (rides, payments, notifications, saved destinations, help articles) | **TODO** | 🔲 |
+
+iOS: not in scope unless the team builds iOS — confirm.
+
+---
+
+## 9. Consolidated Feature List (S2 + S3 + S4)
+
+### Flutter
+
+| № | Sprint | Feature | Description |
+| - | --- | --- | --- |
+| 1 | S2 | Trust and Fairness Score Calculation | Computes trust score from cancellations, punctuality, etc. |
+| 2 | S2 | Register and login | Account creation and authentication. |
+| 3 | S2 | Payment Gateway Integration (Mercado Pago) | External payment system for ride payments. |
+| 4 | S3 | Resilient Ride Search Restoration | Restores last successful ride search offline. |
+| 5 | **S4** | **Help Center & FAQ (Jorge)** | **Fully offline-readable knowledge base with isolate-based fuzzy search, Firestore `Stream` for live article updates, LRU article cache, and `cached_network_image` for article images.** |
+| 6 | **S4** | **Saved Destinations & Trip Planner (Martín)** | **SQLite-backed favorite destinations with offline-first writes, deferred Firestore sync, isolate-based distance batch, LRU distance cache, and detail screen.** |
+| 7 | **S4** | **Smart Notifications & Inbox (Raúl)** | **Persistent inbox + preferences screen with `Isolate.spawn` categorization, Firestore `Stream` live updates, Hive + SharedPreferences storage, LRU detail cache, and `cached_network_image` avatars.** |
+
+### Kotlin
+
+| № | Sprint | Feature | Description |
+| - | --- | --- | --- |
+| 1 | S2 | Habit-Based Notifications | Notifications based on user behavior. |
+| 2 | S2/S3 | Context-Aware Dark Mode | Theme switches by light sensor (Kotlin). |
+| 3 | S2 | Role Change authentication | Passenger/driver dynamic switch. |
+| 4 | S3 | Add Review and Rating | Driver rating after a trip. |
+| 5 | S2/S3 | Context-Aware Nearby recommendation rides | Real-time location-based recommendations. |
+| 6 | S3 | Frequent Destinations | Most-visited destinations from analytics. |
+| 7 | S3 | Forgot Password | External auth for password recovery. |
+| 8 | S3 | External Navigation Integration | Google Maps / Waze handoff. |
+| 9 | S3 | Institutional Login + Session Persistence | Firebase Auth with session restoration. |
+| 10 | S2/S3 | Driver Reliability Score | Cloud Functions-based trust score. |
+| 11 | S3 | Origin Autocomplete + Current Location | Sensor-based origin suggestion. |
+| 12 | S3 | Create Ride | Driver publishes a ride. |
+| 13 | S3 | Ride Search and Booking | Passenger searches and books rides. |
+| 14 | **S4** | **TODO (Mauricio)** | **TODO** |
+| 15 | **S4** | **TODO (Samara)** | **TODO** |
+| 16 | **S4** | **TODO (Andrés)** | **TODO** |
+
+---
+
+## 10. Consolidated Business Questions (S2 + S3 + S4)
+
+| № | Sprint | BQ | Type | Responsible |
+| - | --- | --- | --- | --- |
+| 1 | S2 | Q1. How many new users per week? | 1 | Jorge |
+| 2 | S2 | Q4. When is the user most active in the app? | 2 | Martín |
+| 3 | S2 | Q6. How frequently does a user cancel rides? | 2 | Andrés |
+| 4 | S2 | Q10. What percentage of users rate after a ride? | 3 | Mauricio |
+| 5 | S2 | Q12. Which drivers complete the most rides? | 4 | Raúl |
+| 6 | S2 | Q13. Most frequent destinations of a user? | 2 + 4 | Samara |
+| 7 | S3 | How are rides distributed through the day? | 1 | Martín |
+| 8 | S3 | How are passengers engaging with post-ride feedback? | 3 | Mauricio |
+| 9 | S3 | How are rides distributed along the day? | 4 | Raúl |
+| 10 | S3 | How many rides are performed per day? | 1 | Jorge |
+| 11 | S3 | How often do passengers use "Rides Near Me" weekly? | 3 | Samara |
+| 12 | S3 | How long does a ride stay open before completion/cancellation? | 3 | Andrés |
+| **13** | **S4** | **BQ-J4. What proportion of Help Center sessions resolve without escalating to support?** | **3** | **Jorge** |
+| **14** | **S4** | **BQ-M4. Which destinations are most frequently saved as favorites across users?** | **4** | **Martín** |
+| **15** | **S4** | **BQ-R4. What proportion of in-app notifications are opened within 1 h, by category and time-of-day?** | **3** | **Raúl** |
+| **16** | **S4** | **TODO Mauricio** | **TODO** | **Mauricio** |
+| **17** | **S4** | **TODO Samara** | **TODO** | **Samara** |
+| **18** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
+
+---
+
+## 11. Consolidated Eventual Connectivity Strategies
+
+> All Sprint 4 features add their own EvC strategy. The full S2/S3 list is preserved in the Sprint 3 wiki section 9.c; here only the Sprint 4 additions are detailed.
+
+| № | Sprint | Scenario | System response | Member |
+| - | --- | --- | --- | --- |
+| ... | S2/S3 | (see Sprint 3 wiki) | ... | ... |
+| **22** | **S4** | **No connectivity on Help Center** | **Full offline browsing from Hive corpus; search runs entirely in the local isolate index; "was this helpful?" votes and bookmarks queued and flushed by `HelpFeedbackSyncWorker` on reconnect.** | **Jorge** |
+| **23** | **S4** | **No connectivity on Help Article** | **Read from Hive; embedded images shown from `cached_network_image` cache, or placeholder if not yet cached.** | **Jorge** |
+| **24** | **S4** | **No connectivity on Saved Destinations CRUD** | **Offline-first writes to SQLite with `pending_sync = 1`; deferred Firestore sync flushed by `SavedDestinationsSyncWorker` on reconnect (last-write-wins on `last_used_at`).** | **Martín** |
+| **25** | **S4** | **No connectivity on Saved Destination Detail** | **Stats are computed from local SQLite + cached ride history; live route preview falls back to a static thumbnail.** | **Martín** |
+| **26** | **S4** | **No connectivity on Notification Inbox** | **Offline-first read from Hive; `markAsRead` / `archive` / `snooze` queued in `pending_notification_actions` and flushed by `NotificationActionsSyncWorker` on reconnect; live `Stream` resumes on reconnect.** | **Raúl** |
+| **27** | **S4** | **No connectivity on Notification Preferences** | **Reads from SharedPreferences (always local); writes update SharedPreferences immediately and are queued for Firestore mirror sync.** | **Raúl** |
+| **28** | **S4** | **TODO Mauricio** | **TODO** | **Mauricio** |
+| **29** | **S4** | **TODO Samara** | **TODO** | **Samara** |
+| **30** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
+
+---
+
+## 12. Consolidated Local Storage Strategies
+
+| № | Sprint | Platform | Strategy | Storage | Member |
+| - | --- | --- | --- | --- | --- |
+| ... | S2/S3 | (see Sprint 3 wiki) | ... | ... | ... |
+| **12** | **S4** | **Flutter** | **Help articles offline corpus** | **Hive (`help_articles_box_v1`)** | **Jorge** |
+| **13** | **S4** | **Flutter** | **Help bookmarks** | **Hive (`help_bookmarks_box_v1`)** | **Jorge** |
+| **14** | **S4** | **Flutter** | **Help last query** | **SharedPreferences (`help_last_query:<userId>`)** | **Jorge** |
+| **15** | **S4** | **Flutter** | **Saved Destinations relational store** | **SQLite (`saved_destinations` table, indexed by user + last_used)** | **Martín** |
+| **16** | **S4** | **Flutter** | **Saved Destinations quick-pick** | **SharedPreferences (`saved_destinations_last_pick:<userId>`)** | **Martín** |
+| **17** | **S4** | **Flutter** | **Notification inbox durable store** | **Hive (`notifications_inbox_box_v1`)** | **Raúl** |
+| **18** | **S4** | **Flutter** | **Notification preferences (per category + quiet hours)** | **SharedPreferences (`notification_preferences:<userId>`)** | **Raúl** |
+| **19** | **S4** | **Flutter** | **Notification pending actions queue (mark-read / archive / snooze)** | **Hive list (`pending_notification_actions`)** | **Raúl** |
+| **20** | **S4** | **Kotlin** | **TODO** | **TODO** | **Mauricio** |
+| **21** | **S4** | **Kotlin** | **TODO** | **TODO** | **Samara** |
+| **22** | **S4** | **Kotlin** | **TODO** | **TODO** | **Andrés** |
+
+---
+
+## 13. Consolidated Multi-threading and Asynchronous Processing
+
+| № | Sprint | Platform | Strategy | Member |
+| - | --- | --- | --- | --- |
+| ... | S2/S3 | (see Sprint 3 wiki) | ... | ... |
+| **9** | **S4** | **Flutter** | **Help Center: `Isolate.spawn` for fuzzy-search index build and ranked query execution** | **Jorge** |
+| **10** | **S4** | **Flutter** | **Help Center: `Stream<List<HelpArticle>>` from Firestore for live FAQ updates** | **Jorge** |
+| **11** | **S4** | **Flutter** | **Help Center: `Future.wait` for cached articles + bookmarks + categories + last query; `async/await` + handler for article fetch and feedback submit** | **Jorge** |
+| **12** | **S4** | **Flutter** | **Saved Destinations: `Isolate.spawn` for haversine-distance batch across all destinations** | **Martín** |
+| **13** | **S4** | **Flutter** | **Saved Destinations: `Stream<List<SavedDestination>>` exposed by the local repository on every SQLite write** | **Martín** |
+| **14** | **S4** | **Flutter** | **Saved Destinations: `Future.wait` for SQLite + GPS + SharedPreferences bootstrap; `compute()` for sync-batch JSON encoding** | **Martín** |
+| **15** | **S4** | **Flutter** | **Notifications: `Stream<NotificationEvent>` from Firestore `snapshots()` for live inbox updates** | **Raúl** |
+| **16** | **S4** | **Flutter** | **Notifications: `Isolate.spawn` for inbox categorization / grouping / unread counts when inbox > 200 entries** | **Raúl** |
+| **17** | **S4** | **Flutter** | **Notifications: `Future.wait` for bootstrap + `async/await` + per-source handler for individual mutations** | **Raúl** |
+| **18** | **S4** | **Kotlin** | **TODO** | **Mauricio** |
+| **19** | **S4** | **Kotlin** | **TODO** | **Samara** |
+| **20** | **S4** | **Kotlin** | **TODO** | **Andrés** |
+
+---
+
+## 14. Consolidated Caching Strategies
+
+| № | Sprint | Platform | Strategy | Data Structure | Member |
+| - | --- | --- | --- | --- | --- |
+| ... | S2/S3 | (see Sprint 3 wiki) | ... | ... | ... |
+| **8** | **S4** | **Flutter** | **Help article LRU cache** | **`MemoryLruCache<String, HelpArticle>` capacity 30, LRU eviction, invalidation on Firestore update** | **Jorge** |
+| **9** | **S4** | **Flutter** | **Help article image cache** | **`cached_network_image` with `memCacheWidth: 800`** | **Jorge** |
+| **10** | **S4** | **Flutter** | **Saved Destinations distance cache** | **`LinkedHashMap<String, double>` cap = 64 LRU keyed by `<destinationId>:<bucketLatLng>` with ~100 m grid** | **Martín** |
+| **11** | **S4** | **Flutter** | **Saved Destinations thumbnail cache** | **`cached_network_image` with `memCacheWidth/Height` matched to render size** | **Martín** |
+| **12** | **S4** | **Flutter** | **Notification detail LRU cache** | **`MemoryLruCache<String, NotificationDetail>` capacity 50, LRU eviction, invalidation on read/archive actions** | **Raúl** |
+| **13** | **S4** | **Flutter** | **Notification avatar image cache** | **`cached_network_image` with `memCacheWidth/Height` matched to render size** | **Raúl** |
+| **14** | **S4** | **Kotlin** | **TODO** | **TODO** | **Mauricio** |
+| **15** | **S4** | **Kotlin** | **TODO** | **TODO** | **Samara** |
+| **16** | **S4** | **Kotlin** | **TODO** | **TODO** | **Andrés** |
+
+---
+
+## 15. Sprint 4 — Repo Hygiene Checklist (process competence, 16 + 40 pts)
+
+> **If these are missing, the deliverable scores 0 and no member can present the oral exam.**
+
+- [ ] Sprint 4 milestone created in GitHub Issues.
+- [ ] One issue per new feature, view, BQ, and micro-optimization task.
+- [ ] Every issue assigned to its owner and tagged with the Sprint 4 milestone.
+- [ ] Every Sprint 4 commit pushed via a PR (squash + merge), referencing its issue.
+- [ ] Kanban board reflects the Sprint 4 issues (To Do / In Progress / Review / Done).
+- [ ] All members make commits before the deadline (the rubric explicitly checks per-member contribution).
+- [ ] No commit after deadline (GitHub uses UTC; deadline is **2026-05-23 05:00 GMT-5 = 2026-05-23 10:00 UTC**).
+- [ ] PR `develop → main` opened after S4 work is merged, before deadline.
+
+---
+
+## 16. Ethics Video (max 46 pts)
+
+- [ ] **TODO** — assign owner, define script, record, link here.
+
+---
+
+## 17. Repo Links
+
+- Flutter: https://github.com/G06-ISIS3510-1/Flutter
+- Kotlin: https://github.com/G06-ISIS3510-1/Kotlin
+
+---
+
+## 18. Contribution Table (Sprint 4)
+
+| Member | Sprint 4 contributions |
+| :--- | :--- |
+| Jorge Bustamante | • Designed Sprint 4 plan and Wiki structure.<br>• Implemented **Help Center & FAQ** with Hive corpus + bookmarks + last-query SharedPreferences, `Isolate.spawn` fuzzy-search index, Firestore `Stream` for live article updates, LRU article cache (cap = 30), and `cached_network_image` for embedded images.<br>• Implemented BQ-J4 (Type 3 — proportion of help sessions resolved without contacting support) end-to-end through the analytics pipeline.<br>• Delivered two new views: `HelpCenterScreen`, `HelpArticleScreen`.<br>• Micro-optimized `RidesSearchScreen` list rendering (`RepaintBoundary`, `select`, `ListView.builder` + `itemExtent`). |
+| Martín Del Gordo | • Implemented **Saved Destinations & Trip Planner** with SQLite + SharedPreferences storage, offline-first writes, deferred Firestore sync, `Isolate.spawn` distance batch, LRU distance cache (cap = 64), `cached_network_image` thumbnails, and `Stream`-based reactive list.<br>• Implemented BQ-M4 (Type 4 — top saved destinations) via the analytics pipeline.<br>• Delivered two new views: `SavedDestinationsScreen`, `SavedDestinationDetailScreen`.<br>• Micro-optimized `DashboardScreen` cold-start (deferred providers, `precacheImage`, `RepaintBoundary`, `Selector`). |
+| Raúl Insuasty | • Implemented **Smart Notifications & Inbox** feature with `Isolate.spawn` categorization, Firestore `Stream` live updates, Hive history + SharedPreferences preferences, LRU detail cache (cap = 50), and `cached_network_image` avatars.<br>• Implemented BQ-R4 (Type 3 — notification open-rate within 1 h by category and time-of-day) end-to-end through the analytics pipeline.<br>• Delivered two new views: `NotificationInboxScreen`, `NotificationPreferencesScreen`.<br>• Micro-optimized `ReviewsScreen` images (`memCacheWidth/Height`, `RepaintBoundary`, `const` stars). |
+| Mauricio | **TODO** |
+| Samara | **TODO** |
+| Andrés | **TODO** |
