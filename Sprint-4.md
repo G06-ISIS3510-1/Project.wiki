@@ -1,3 +1,9 @@
+# Sprint 4 – App Implementation, BQs, Micro-optimization
+
+This wiki documents Sprint 4 of the Wheels project. It builds on Sprint 2 (initial implementation) and Sprint 3 (reliability strategies), and covers the new features, new business questions, new views, micro-optimization work, and the consolidated value proposition.
+
+> **How to read this document.** Each table tags features/BQs/views/strategies with their original sprint (**S2**, **S3**, or **S4**) so the grader can verify Sprint 4 deltas without re-reading prior wikis.
+
 ## 0. Team and Platform Distribution
 
 Each Flutter member ships **one Sprint 4 feature** that covers **all four strategy columns** (multi-threading, local storage, caching, eventual connectivity) and delivers **two new views**. The Kotlin team mirrors this structure for their three features.
