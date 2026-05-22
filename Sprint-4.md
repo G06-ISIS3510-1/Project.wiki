@@ -14,7 +14,7 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 | Martín Del Gordo | Flutter | **Saved Destinations & Trip Planner** | `SavedDestinationsScreen`, `SavedDestinationDetailScreen` | BQ-M4 (Type 4) — Most-saved destinations across users | `DashboardScreen` cold start + first frame |
 | Raúl Insuasty | Flutter | **Smart Notifications & Inbox** | `NotificationInboxScreen`, `NotificationPreferencesScreen` | BQ-R4 (Type 3) — Notification open-rate within 1 h by category | `ReviewsScreen` image-heavy lists |
 | Mauricio Urrego | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
-| Samara Martínez | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
+| Samara Martínez | Kotlin | Favorite Drivers for Passengers | FavoriteDriversActivity, FavoriteDriverDetailActivity | BQ-K4-2 (Type 4) — Which drivers are saved most often as favorites by passengers? | RidesNearMeActivity nearby rides list rendering optimization |
 | Andrés Neira | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
 
 > **Coverage matrix per Flutter feature.** Each row below collects ≥1 strategy in every column — so the grader can verify any of the three features against any single column.
@@ -24,6 +24,7 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 | **Jorge — Help Center & FAQ** | `Isolate.spawn` for fuzzy search index + `Stream` for live FAQ updates + `Future.wait` + `async/await` | Hive (articles + bookmarks) + SharedPreferences (last query) | `MemoryLruCache<String, HelpArticle>` cap = 30 + `cached_network_image` for article images | Full offline browse once seeded, queued feedback + bookmarks reconciled on reconnect |
 | **Martín — Saved Destinations** | `Isolate.spawn` for haversine distance batch + `Stream` from sqflite watch + `Future.wait` + `compute()` for JSON batches | SQLite (`saved_destinations`) + SharedPreferences (last quick-pick) | `LinkedHashMap<String, double>` cap = 64 LRU for distances + `cached_network_image` for thumbnails | Offline-first writes (`pending_sync=1`), `SavedDestinationsSyncWorker` flushes on reconnect |
 | **Raúl — Smart Notifications** | Firestore `Stream` + `Isolate.spawn` for categorization + `Future.wait` + `async/await` | Hive (`notifications_inbox_box_v1`) + SharedPreferences (preferences/quiet hours) | `MemoryLruCache<String, NotificationDetail>` cap = 50 + `cached_network_image` for avatars | Offline browse from Hive, queued mark-read/archive, reconcile on reconnect |
+| Samara — Favorite Drivers for Passengers | Kotlin Coroutines with Dispatchers.IO + Dispatchers.Main for favorite-driver loading and synchronization | Room (favorite_drivers) + SharedPreferences | LruCache<String, FavoriteDriver> cap = 30 + Glide image cache for driver avatars | Offline-first writes (pending_sync=1), FavoriteDriverSyncWorker flushes pending favorite actions on reconnect |
 
 ---
 
@@ -233,6 +234,70 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 ---
 
 ### 3.2 Kotlin (TODO — Mauricio, Samara, Andrés)
+#### Feature K-S4-2 — Favorite Drivers for Passengers (Samara)
+
+**New views (×2).**
+
+* `FavoriteDriversActivity` — displays the passenger’s saved favorite drivers with sorting options by rating / recent interactions, quick-access actions, trust score badges, and remove-from-favorites functionality.
+* `FavoriteDriverDetailActivity` — displays detailed driver information including profile image, trust score, completed rides, average rating, preferred routes, recent ride history, and a quick-booking shortcut for rides created by that driver.
+
+**What it does and why it is new.** Unlike Sprint 3’s Nearby Rides and Frequent Destinations features, which focused on location and destination patterns, this feature introduces persistent passenger-driver preference relationships. Passengers can now save trusted drivers as favorites and quickly reconnect with them in future rides, improving trust, ride continuity, and user retention. The feature also powers BQ-K4-2 by tracking which drivers are most frequently favorited across the platform.
+
+##### Multi-threading strategy
+
+* **Kotlin Coroutines with `Dispatchers.IO`** load favorite drivers from Room and synchronize pending favorite actions with Firestore asynchronously.
+* **`Dispatchers.Main`** updates RecyclerView state and UI components without blocking rendering.
+* **Parallel asynchronous loading** retrieves local favorite drivers, cached driver profiles, and remote synchronization state simultaneously using coroutines.
+* **Background synchronization** runs independently through `FavoriteDriverSyncWorker` to avoid blocking user interaction while favorite actions are uploaded.
+
+##### Local storage strategy
+
+* **Room Database (`favorite_drivers`)** stores:
+
+  * `driverId`
+  * `driverName`
+  * `rating`
+  * `trustScore`
+  * `completedRides`
+  * `savedAt`
+  * `pendingSync`
+* Indexed locally by `savedAt DESC` and `rating DESC` to support fast sorting and retrieval.
+* **SharedPreferences** stores:
+
+  * favorite driver sorting preference,
+  * last opened favorite driver,
+  * selected filter state.
+
+##### Caching strategy
+
+* **`LruCache<String, FavoriteDriver>`** with `capacity = 30` stores recently opened favorite driver profiles in memory to reduce repeated database reads and improve detail screen loading performance.
+* **Glide image caching** is used for driver profile images and avatars with automatic memory and disk caching.
+* Cache invalidation occurs automatically when a driver’s rating or trust score changes.
+
+##### Eventual connectivity strategy
+
+* Favorite actions performed offline are stored locally in Room with `pendingSync = true`.
+* The UI updates immediately even without internet connectivity, preserving the favorite state locally.
+* `FavoriteDriverSyncWorker` automatically synchronizes pending favorite actions once connectivity returns.
+* Reads always prioritize local Room data to maintain offline continuity.
+* Conflict resolution uses the latest modification timestamp when local and remote favorite states differ.
+
+##### Files to create
+
+* `FavoriteDriver.kt`
+* `FavoriteDriverEntity.kt`
+* `FavoriteDriverDao.kt`
+* `FavoriteDriverDatabase.kt`
+* `FavoriteDriverRepository.kt`
+* `FavoriteDriverRepositoryImpl.kt`
+* `FavoriteDriverRemoteDataSource.kt`
+* `FavoriteDriverLocalDataSource.kt`
+* `FavoriteDriverCache.kt`
+* `FavoriteDriverSyncWorker.kt`
+* `FavoriteDriversViewModel.kt`
+* `FavoriteDriversActivity.kt`
+* `FavoriteDriverDetailActivity.kt`
+* `FavoriteDriverAdapter.kt`
 
 | ID | Member | Feature name | Views (×2) | EvC strategy | MT strategy | Local storage | Caching |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -256,8 +321,8 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 | V-S4-6 | Flutter | `NotificationPreferencesScreen` | Raúl |
 | V-S4-7 | Kotlin | **TODO** | Mauricio |
 | V-S4-8 | Kotlin | **TODO** | Mauricio (or Mauricio's second view) |
-| V-S4-9 | Kotlin | **TODO** | Samara |
-| V-S4-10 | Kotlin | **TODO** | Samara (or her second view) |
+| V-S4-9 | Kotlin | `FavoriteDriversActivity`| Samara |
+| V-S4-10 | Kotlin | `FavoriteDriverDetailActivity` | Samara (or her second view) |
 | V-S4-11 | Kotlin | **TODO** | Andrés |
 | V-S4-12 | Kotlin | **TODO** | Andrés (or his second view) |
 
@@ -275,7 +340,7 @@ All Sprint 4 BQs are powered by the same analytics pipeline used in Sprint 2/3 (
 | BQ-M4 | Which destinations do users most frequently save as favorites? | 4 | Martín | `SavedDestinationsScreen` "Trending on campus" section + Looker tile (bar) | `users/{uid}/saved_destinations` collection group, grouped by normalized address |
 | BQ-R4 | What proportion of in-app notifications are opened by users within 1 hour of delivery, segmented by category and time-of-day? | 3 | Raúl | `NotificationInboxScreen` header strip ("Open-rate this week: 64%") + Looker tile (stacked bar by category × hour-bucket) | `notification_events` collection: `notification_sent` and `notification_opened` events |
 | BQ-K4-1 | **TODO** | TODO | Mauricio | **TODO** | **TODO** |
-| BQ-K4-2 | **TODO** | TODO | Samara | **TODO** | **TODO** |
+| BQ-K4-2 | Which drivers are saved most often as favorites by passengers? | 4 | Samara | FavoriteDriversActivity “Most Favorited Drivers” section + Looker tile (ranking chart by number of favorites) | favorite_driver_events collection grouped by driverId |
 | BQ-K4-3 | **TODO** | TODO | Andrés | **TODO** | **TODO** |
 
 **Why BQ-J4 is Type 3.** Type 3 questions in our wiki are explicitly engagement/proportion/time-window metrics (e.g., S2-Q10: "What percentage of users rate after a ride?", S3-Andrés: "How long does a ride stay open before being completed/cancelled?"). BQ-J4 is a clean proportion (`1 − contact_support_clicks / help_sessions_started`) with a clear weekly aggregation; it does not require any predictive or behavioral-pattern modeling, which makes it straightforward to explain during Viva-Voce.
@@ -406,7 +471,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 | 12 | S3 | Create Ride | Driver publishes a ride. |
 | 13 | S3 | Ride Search and Booking | Passenger searches and books rides. |
 | 14 | **S4** | **TODO (Mauricio)** | **TODO** |
-| 15 | **S4** | **TODO (Samara)** | **TODO** |
+| 15 | S4 | Favorite Drivers for Passengers| Allows passengers to save trusted drivers as favorites |
 | 16 | **S4** | **TODO (Andrés)** | **TODO** |
 
 ---
@@ -431,7 +496,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 | **14** | **S4** | **BQ-M4. Which destinations are most frequently saved as favorites across users?** | **4** | **Martín** |
 | **15** | **S4** | **BQ-R4. What proportion of in-app notifications are opened within 1 h, by category and time-of-day?** | **3** | **Raúl** |
 | **16** | **S4** | **TODO Mauricio** | **TODO** | **Mauricio** |
-| **17** | **S4** | **TODO Samara** | **TODO** | **Samara** |
+| **17** | **S4** | **BQ-S4. Which drivers are saved most often as favorites by passengers?** | **4** | **Samara** |
 | **18** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
 
 ---
@@ -450,7 +515,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 | **26** | **S4** | **No connectivity on Notification Inbox** | **Offline-first read from Hive; `markAsRead` / `archive` / `snooze` queued in `pending_notification_actions` and flushed by `NotificationActionsSyncWorker` on reconnect; live `Stream` resumes on reconnect.** | **Raúl** |
 | **27** | **S4** | **No connectivity on Notification Preferences** | **Reads from SharedPreferences (always local); writes update SharedPreferences immediately and are queued for Firestore mirror sync.** | **Raúl** |
 | **28** | **S4** | **TODO Mauricio** | **TODO** | **Mauricio** |
-| **29** | **S4** | **TODO Samara** | **TODO** | **Samara** |
+| **29** | **S4** | **No connectivity while saving favorite drivers** | **Offline-first with deferred synchronization: favorite driver actions are stored locally in Room and synchronized automatically when connectivity returns.** | Samara |
 | **30** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
 
 ---
@@ -469,7 +534,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 | **18** | **S4** | **Flutter** | **Notification preferences (per category + quiet hours)** | **SharedPreferences (`notification_preferences:<userId>`)** | **Raúl** |
 | **19** | **S4** | **Flutter** | **Notification pending actions queue (mark-read / archive / snooze)** | **Hive list (`pending_notification_actions`)** | **Raúl** |
 | **20** | **S4** | **Kotlin** | **TODO** | **TODO** | **Mauricio** |
-| **21** | **S4** | **Kotlin** | **TODO** | **TODO** | **Samara** |
+| **21** | **S4** | **Kotlin** | **Favorite drivers persistence** | **Room (favorite_drivers) + SharedPreferences** | Samara |
 | **22** | **S4** | **Kotlin** | **TODO** | **TODO** | **Andrés** |
 
 ---
@@ -489,7 +554,8 @@ iOS: not in scope unless the team builds iOS — confirm.
 | **16** | **S4** | **Flutter** | **Notifications: `Isolate.spawn` for inbox categorization / grouping / unread counts when inbox > 200 entries** | **Raúl** |
 | **17** | **S4** | **Flutter** | **Notifications: `Future.wait` for bootstrap + `async/await` + per-source handler for individual mutations** | **Raúl** |
 | **18** | **S4** | **Kotlin** | **TODO** | **Mauricio** |
-| **19** | **S4** | **Kotlin** | **TODO** | **Samara** |
+| **19** | **S4** | **Kotlin** | **Favorite drivers async loading using Kotlin Coroutines with `Dispatchers.IO` to read Room data and `Dispatchers.Main` to update the UI without blocking the main thread** | **Samara** |
+| **20** | **S4** | **Kotlin** | **Favorite drivers deferred synchronization using Kotlin Coroutines with `Dispatchers.IO` to upload pending favorite-driver actions to Firestore when connectivity returns** | **Samara** |
 | **20** | **S4** | **Kotlin** | **TODO** | **Andrés** |
 
 ---
@@ -506,7 +572,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 | **12** | **S4** | **Flutter** | **Notification detail LRU cache** | **`MemoryLruCache<String, NotificationDetail>` capacity 50, LRU eviction, invalidation on read/archive actions** | **Raúl** |
 | **13** | **S4** | **Flutter** | **Notification avatar image cache** | **`cached_network_image` with `memCacheWidth/Height` matched to render size** | **Raúl** |
 | **14** | **S4** | **Kotlin** | **TODO** | **TODO** | **Mauricio** |
-| **15** | **S4** | **Kotlin** | **TODO** | **TODO** | **Samara** |
+| **15** | **S4** | **Kotlin** | **Favorite drivers cache** | **`LruCache<String, FavoriteDriver>` capacity 30 with LRU eviction and Glide image cache for driver avatars** | **Samara** |
 | **16** | **S4** | **Kotlin** | **TODO** | **TODO** | **Andrés** |
 
 ---
@@ -547,5 +613,5 @@ iOS: not in scope unless the team builds iOS — confirm.
 | Martín Del Gordo | • Implemented **Saved Destinations & Trip Planner** with SQLite + SharedPreferences storage, offline-first writes, deferred Firestore sync, `Isolate.spawn` distance batch, LRU distance cache (cap = 64), `cached_network_image` thumbnails, and `Stream`-based reactive list.<br>• Implemented BQ-M4 (Type 4 — top saved destinations) via the analytics pipeline.<br>• Delivered two new views: `SavedDestinationsScreen`, `SavedDestinationDetailScreen`.<br>• Micro-optimized `DashboardScreen` cold-start (deferred providers, `precacheImage`, `RepaintBoundary`, `Selector`). |
 | Raúl Insuasty | • Implemented **Smart Notifications & Inbox** feature with `Isolate.spawn` categorization, Firestore `Stream` live updates, Hive history + SharedPreferences preferences, LRU detail cache (cap = 50), and `cached_network_image` avatars.<br>• Implemented BQ-R4 (Type 3 — notification open-rate within 1 h by category and time-of-day) end-to-end through the analytics pipeline.<br>• Delivered two new views: `NotificationInboxScreen`, `NotificationPreferencesScreen`.<br>• Micro-optimized `ReviewsScreen` images (`memCacheWidth/Height`, `RepaintBoundary`, `const` stars). |
 | Mauricio | **TODO** |
-| Samara | **TODO** |
+| Samara | • Implemented **Favorite Drivers for Passengers** feature in Kotlin with Room persistence, deferred synchronization, `LruCache` caching, and Glide image caching.<br>• Implemented eventual connectivity strategies for offline favorite-driver persistence and automatic synchronization on reconnect.<br>• Implemented local storage using Room for favorite-driver persistence.<br>• Implemented asynchronous loading and synchronization using Kotlin Coroutines with `Dispatchers.IO` and `Dispatchers.Main`.<br>• Implemented BQ-K4-2 (Type 4 — most favorited drivers by passengers) through the analytics pipeline.<br>• Delivered two new views: `FavoriteDriversActivity`, `FavoriteDriverDetailActivity`.<br>• Micro-optimized `RidesNearMeActivity` using `DiffUtil`, Glide thumbnail resizing, and cached nearby rides loading to improve RecyclerView rendering performance. |
 | Andrés | **TODO** |
