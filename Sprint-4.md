@@ -469,7 +469,7 @@ ListView.separated(
 - Both worst-case frames moved from "Raster Jank Detected" to "no jank detected".
 - The fix uses three recognised optimisation primitives — `RepaintBoundary`, scoped `Consumer` rebuilds, and `cacheExtent` — applied in the right place for the right reason.
 
-### 5.2 Martín — `DashboardScreen` cold start + first frame
+## 5.2 Martín — `DashboardScreen` cold start + first frame
 
 **Target metric.** Time-to-first-meaningful-paint on the dashboard (today: many providers fire in `initState`, blocking the first frame).
 
@@ -485,7 +485,7 @@ ListView.separated(
 3. **Post-change profile.** Re-measure cold-start.
 4. **Deliverables in Wiki.** Cold-start time before/after, screenshots of the Timeline frame chart.
 
-### 5.3 Raúl — `ReviewsScreen` image-heavy list
+## 5.3 Raúl — `ReviewsScreen` image-heavy list
 
 **Target metric.** Rasterizer time and memory used when scrolling the reviews list with avatars.
 
@@ -500,7 +500,7 @@ ListView.separated(
 3. **Post-change profile.**
 4. **Deliverables in Wiki.** Rasterizer time before/after, memory delta snapshot.
 
-### 5.4 Mauricio / Samara / Andrés — TODO
+## 5.4 Mauricio / Samara / Andrés — TODO
 
 | Member | Target screen | Strategy | Status |
 | --- | --- | --- | --- |
