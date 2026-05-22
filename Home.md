@@ -39,7 +39,7 @@ Below you will find the links to each **Micro Sprint (MS)** and **Sprint** deliv
 
 ## 🚀 Sprint 4
 
-- **[Sprint 4](#)**
+- **[Sprint 4](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4)**
 
 ---
 
