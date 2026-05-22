@@ -2,6 +2,22 @@
 
 This wiki documents Sprint 4 of the Wheels project. It builds on Sprint 2 (initial implementation) and Sprint 3 (reliability strategies), and covers the new features, new business questions, new views, micro-optimization work, and the consolidated value proposition.
 
+Below, you can find an index with the main sections, and between brackets, the mapping to the task enumeration in the deliverable description:
+
+* [0. Team and Platform Distribution](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#0-team-and-platform-distribution)
+* [1. Value Proposition](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#1-value-proposition-max-10-pts)
+* [2. Sprint 4 — New Features](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#2-sprint-4--new-features-max-80-pts)
+* [3. Sprint 4 — New Views](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#3-sprint-4--new-views-max-15-pts)
+* [4. Sprint 4 — New Business Questions](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#4-sprint-4--new-business-questions-max-20-pts)
+* [5. Micro-optimizations](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#5-micro-optimization-max-40-pts)
+* [6. Consolidated list of functionalities and design details](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#6-consolidated-list-of-functionalities-and-design-details-s2--s3--s4)
+    * [6.1 Consolidated list of features](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#61-consolidated-list-of-features)
+    * [6.2 Consolidated Business Questions](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#62-consolidated-business-questions-s2--s3--s4)
+    * [6.3 Consolidated Eventual Connectivity Strategies](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#63-consolidated-eventual-connectivity-strategies)
+    * [6.4 Consolidated Local Storage Strategies](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#64-consolidated-local-storage-strategies)
+    * [6.5 Consolidated Multi-threading](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#65-consolidated-multi-threading-and-asynchronous-processing)
+    * [6.6 Consolidated Caching Strategies](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-4#66-consolidated-caching-strategies)
+
 
 ## 0. Team and Platform Distribution
 
