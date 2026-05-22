@@ -897,6 +897,178 @@ fun calculateDriverReviewSummary(
 * Because the optimization targets computation efficiency rather than rendering or caching, the impact is primarily visible in CPU traces instead of memory or battery usage.
 * The optimization preserves identical application behavior while making the review summary recomputation path cheaper under repeated UI interactions.
 
+## 5.4 Samara — `HomeScreen` / `FrequentDestinationsSection`
+
+**Device:** Android Studio Emulator, Android 15.  
+**Build:** Android Studio profiling build (`Track Memory Consumption` + `System Trace`).  
+**Profiler:** Android Studio Profiler (`System Trace` + `Java/Kotlin Allocations`).  
+**Test duration:** 30 seconds per capture.
+
+### Hypothesis
+
+`FrequentDestinationsSection` formatted the “Last updated” timestamp directly inside the composable using:
+
+```kotlin
+DateFormat.getDateTimeInstance().format(Date(timestamp))
+```
+
+This formatting logic executed repeatedly during `HomeScreen` recompositions while users scrolled or returned to the Home screen. Because `Date`, `DateFormat`, and related formatting objects were recreated during recomposition, the profiler showed repeated temporary allocations and unnecessary UI-thread work.
+
+The repeated formatting itself was not extremely expensive, but it occurred inside a frequently recomposed composable path, making it a good candidate for micro-optimization.
+
+### Fix
+
+The optimization moved timestamp formatting outside the composable and into `HomeViewModel`.
+
+Instead of formatting the timestamp during every recomposition:
+- the formatted label is computed once when destination insights are collected;
+- the ViewModel exposes a precomputed string:
+  `destinationInsightsLastUpdatedLabel`;
+- `HomeScreen` now only renders the already formatted text.
+
+This removes repeated date-formatting work from the composable recomposition path.
+
+### Test scenario
+
+| Scenario | Duration | Profiler | Interaction |
+| --- | --- | --- | --- |
+| Open Home → scroll Frequent Destinations → return to Home repeatedly | 30 seconds | Android Studio `System Trace` + `Java/Kotlin Allocations` | Continuous recomposition and navigation |
+
+### Before / after profiling summary
+
+| Metric | Before | After | Observation |
+| --- | --- | --- | --- |
+| **CPU spike during interaction** | ~72% | ~56% | Lower UI-thread activity |
+| **Recorded allocations** | 505,583 | 458,409 | Fewer temporary allocations |
+| **`Date` allocations** | 246 | 2 | Significant reduction |
+| **`DateTimePrintContext` allocations** | 44 | 0 | Removed from recomposition path |
+| **`SimpleDateFormat` allocations** | Present | Nearly eliminated | Reduced formatting overhead |
+| **UI recomposition work** | Higher | Lower | More stable Home interactions |
+
+The optimization reduced unnecessary object creation during recompositions and slightly stabilized UI-thread activity while navigating and scrolling through the Home screen.
+
+### Evidence
+
+### System Trace — before / after
+
+<table>
+<tr>
+<th>Before</th>
+</tr>
+
+<tr>
+<td>
+
+<img width="100%" alt="system-trace-before" src="sandbox:/mnt/data/Captura%20de%20pantalla%202026-05-22%20182719.png" />
+
+<p>
+<b>System Trace — before optimization.</b>
+CPU activity reached approximately <b>72%</b> during repeated Home interactions and recompositions.
+</p>
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>After</th>
+</tr>
+
+<tr>
+<td>
+
+<img width="100%" alt="system-trace-after" src="sandbox:/mnt/data/Captura%20de%20pantalla%202026-05-22%20182755.png" />
+
+<p>
+<b>System Trace — after optimization.</b>
+CPU activity became more stable, with peak utilization reduced to approximately <b>56%</b>.
+</p>
+</td>
+</tr>
+</table>
+
+### Memory allocations — before / after
+
+<table>
+<tr>
+<th>Before</th>
+</tr>
+
+<tr>
+<td>
+
+<img width="100%" alt="memory-before" src="sandbox:/mnt/data/Captura%20de%20pantalla%202026-05-22%20005411.png" />
+
+<p>
+<b>Memory allocations — before optimization.</b>
+Repeated `Date`, `DateTimePrintContext`, `LocalDateTime`, and `SimpleDateFormat` allocations appeared during recompositions.
+</p>
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>After</th>
+</tr>
+
+<tr>
+<td>
+
+<img width="100%" alt="memory-after" src="sandbox:/mnt/data/Captura%20de%20pantalla%202026-05-22%20013709(1).png" />
+
+<p>
+<b>Memory allocations — after optimization.</b>
+Date-formatting allocations were almost completely removed from the recomposition path, reducing temporary allocation pressure.
+</p>
+</td>
+</tr>
+</table>
+
+### Code diff (representative snippet)
+
+#### Before
+
+The composable formatted the timestamp directly during recomposition:
+
+```kotlin
+Text(
+    text = DateFormat
+        .getDateTimeInstance()
+        .format(Date(timestamp))
+)
+```
+
+#### After
+
+The timestamp is formatted once in `HomeViewModel` and exposed as a precomputed label:
+
+```kotlin
+val destinationInsightsLastUpdatedLabel =
+    DateFormat
+        .getDateTimeInstance()
+        .format(Date(timestamp))
+```
+
+The composable now only renders the precomputed string:
+
+```kotlin
+Text(
+    text = destinationInsightsLastUpdatedLabel
+)
+```
+
+### Why this works
+
+- Compose recompositions should avoid unnecessary object creation inside composable functions.
+- Formatting dates inside recomposition paths repeatedly allocates temporary objects such as `Date`, `DateFormat`, and formatter contexts.
+- Moving formatting work into the ViewModel ensures the formatted value is computed only when the underlying data changes.
+- The UI now performs less work during recomposition, reducing temporary allocation pressure and slightly lowering CPU usage during Home interactions.
+- Although this is a micro-optimization, it improves recomposition efficiency while preserving identical UI behavior.
 
 ---
 
