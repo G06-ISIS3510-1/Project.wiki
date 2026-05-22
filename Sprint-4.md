@@ -594,11 +594,10 @@ ListView.separated(
 
 ### 6.3 Consolidated Eventual Connectivity Strategies
 
-> All Sprint 4 features add their own EvC strategy. The full S2/S3 list is preserved in the Sprint 3 wiki section 9.c; here only the Sprint 4 additions are detailed.
+All Sprint 4 features add their own EvC strategy. You can check the full Sprint 3 EvC list [here](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-3#9c-eventual-connectivity).
 
 | № | Sprint | Scenario | System response | Member |
 | - | --- | --- | --- | --- |
-| ... | S2/S3 | (see Sprint 3 wiki) | ... | ... |
 | **22** | **S4** | **No connectivity on Help Center** | **Full offline browsing from Hive corpus; search runs entirely in the local isolate index; "was this helpful?" votes and bookmarks queued and flushed by `HelpFeedbackSyncWorker` on reconnect.** | **Jorge** |
 | **23** | **S4** | **No connectivity on Help Article** | **Read from Hive; embedded images shown from `cached_network_image` cache, or placeholder if not yet cached.** | **Jorge** |
 | **24** | **S4** | **No connectivity on Saved Destinations CRUD** | **Offline-first writes to SQLite with `pending_sync = 1`; deferred Firestore sync flushed by `SavedDestinationsSyncWorker` on reconnect (last-write-wins on `last_used_at`).** | **Martín** |
@@ -613,9 +612,10 @@ ListView.separated(
 
 ### 6.4 Consolidated Local Storage Strategies
 
+You can check the full Sprint 3 local storage strategies list [here](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-3#9d-local-storage).
+
 | № | Sprint | Platform | Strategy | Storage | Member |
 | - | --- | --- | --- | --- | --- |
-| ... | S2/S3 | (see Sprint 3 wiki) | ... | ... | ... |
 | **12** | **S4** | **Flutter** | **Help articles offline corpus** | **Hive (`help_articles_box_v1`)** | **Jorge** |
 | **13** | **S4** | **Flutter** | **Help bookmarks** | **Hive (`help_bookmarks_box_v1`)** | **Jorge** |
 | **14** | **S4** | **Flutter** | **Help last query** | **SharedPreferences (`help_last_query:<userId>`)** | **Jorge** |
@@ -632,9 +632,10 @@ ListView.separated(
 
 ### 6.5 Consolidated Multi-threading and Asynchronous Processing
 
+You can check the full Sprint 3 Multi-threading strategies list [here](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-3#9e-multi-threading-and-asynchronous-processing)
+
 | № | Sprint | Platform | Strategy | Member |
 | - | --- | --- | --- | --- |
-| ... | S2/S3 | (see Sprint 3 wiki) | ... | ... |
 | **9** | **S4** | **Flutter** | **Help Center: `Isolate.spawn` for fuzzy-search index build and ranked query execution** | **Jorge** |
 | **10** | **S4** | **Flutter** | **Help Center: `Stream<List<HelpArticle>>` from Firestore for live FAQ updates** | **Jorge** |
 | **11** | **S4** | **Flutter** | **Help Center: `Future.wait` for cached articles + bookmarks + categories + last query; `async/await` + handler for article fetch and feedback submit** | **Jorge** |
@@ -653,9 +654,11 @@ ListView.separated(
 
 ### 6.6. Consolidated Caching Strategies
 
+You can check the full Sprint 3 Caching strategies list [here](https://github.com/G06-ISIS3510-1/Project/wiki/Sprint-3#9f-caching)
+
+
 | № | Sprint | Platform | Strategy | Data Structure | Member |
 | - | --- | --- | --- | --- | --- |
-| ... | S2/S3 | (see Sprint 3 wiki) | ... | ... | ... |
 | **8** | **S4** | **Flutter** | **Help article LRU cache** | **`MemoryLruCache<String, HelpArticle>` capacity 30, LRU eviction, invalidation on Firestore update** | **Jorge** |
 | **9** | **S4** | **Flutter** | **Help article image cache** | **`cached_network_image` with `memCacheWidth: 800`** | **Jorge** |
 | **10** | **S4** | **Flutter** | **Saved Destinations distance cache** | **`LinkedHashMap<String, double>` cap = 64 LRU keyed by `<destinationId>:<bucketLatLng>` with ~100 m grid** | **Martín** |
