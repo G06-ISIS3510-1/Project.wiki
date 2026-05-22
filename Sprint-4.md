@@ -535,11 +535,178 @@ ListView.separated(
 
 ## 5.4 Mauricio / Samara / Andrés — TODO
 
-| Member | Target screen | Strategy | Status |
-| --- | --- | --- | --- |
-| Mauricio | **TODO** | **TODO** | **TODO** |
-| Samara | **TODO** | **TODO** | **TODO** |
-| Andrés | **TODO** | **TODO** | **TODO** |
+## 5.1 Mauricio — Driver review summary aggregation optimization
+
+**Device:** Samsung Galaxy A05, Android 14, 4 GB RAM, Octa-Core CPU (2.4 GHz / 1.9 GHz), 5000 mAh battery, 128 GB storage.
+**Build:** Android Studio profiling build (`System Trace`).
+**Profiler:** Android Studio `System Trace`.
+**Test duration:** 30 seconds per capture.
+
+### Hypothesis
+
+The reviews feature recalculates driver review summaries every time review data is refreshed while users navigate between driver review screens. The previous implementation repeatedly traversed the same collections multiple times for each driver:
+
+* `groupBy` created intermediate collections
+* `filter` created another temporary list for rated reviews
+* multiple `count` calls rescanned the same reviews for each star bucket
+* `sumOf` performed an additional traversal for averages
+
+This produced unnecessary CPU work during repeated navigation between review screens, especially when users continuously opened and closed different driver reviews.
+
+Because the reviews screen recomputes summaries while the UI is active, reducing repeated collection traversals should slightly reduce CPU utilization spikes during real-world navigation flows.
+
+### Fix
+
+The optimization focused on reducing repeated computations during driver review summary generation. The previous implementation relied heavily on Kotlin collection operations such as `groupBy`, `filter`, `count`, and `sumOf`, which made the code concise but caused the same review lists to be traversed multiple times for every driver. During rapid navigation between review screens, these repeated traversals generated unnecessary CPU work. The new implementation replaces the multi-pass aggregation approach with a single-pass accumulator strategy that updates all required statistics during one traversal of the reviews list.
+
+* Replace repeated collection traversals with a single-pass aggregation loop.
+* Store intermediate statistics in lightweight per-driver accumulators.
+* Update review totals, averages, and star breakdowns during the same iteration instead of rescanning lists multiple times.
+
+### Test scenario
+
+| Scenario                                                                                       | Duration   | Profiler                      | Background apps             | Battery | Metrics observed     |
+| ---------------------------------------------------------------------------------------------- | ---------- | ----------------------------- | --------------------------- | ------- | -------------------- |
+| Open driver reviews → close reviews → navigate back → open another driver's reviews repeatedly | 30 seconds | Android Studio `System Trace` | Spotify, WhatsApp, LinkedIn | 72%     | CPU, memory, battery |
+
+### Before / after profiling summary
+
+| Metric                | Before               | After                 | Observation                                 |
+| --------------------- | -------------------- | --------------------- | ------------------------------------------- |
+| **CPU spikes**        | More frequent spikes | Slightly fewer spikes | Less repeated computation during navigation |
+| **Maximum CPU spike** | ~34%                 | ~23%                  | Lower peak utilization                      |
+| **Memory usage**      | Stable               | Stable                | No meaningful change                        |
+| **Battery graph**     | Nearly identical     | Nearly identical      | Optimization mainly impacts CPU work        |
+
+The optimization mainly affected CPU behavior during repeated review navigation. The "before" trace showed more frequent spikes and a higher peak utilization, while the "after" trace appeared flatter and more stable under the same conditions.
+
+Memory and battery remained almost identical in both captures, which is expected because this optimization reduces repeated computations rather than significantly changing allocations or background processing.
+
+### Evidence
+
+### Reviews navigation profiling — before / after
+
+<table>
+<tr>
+<th>Before</th>
+</tr>
+
+<tr>
+<td>
+<img width="100%" alt="reviews-profile-before" src="https://github.com/user-attachments/assets/fbddbf4e-d2cc-4c78-b368-2493ca8701c5" />
+
+<p>
+<b>System Trace — before optimization.</b>
+CPU activity shows more frequent spikes while repeatedly navigating between driver reviews. Peak utilization reached approximately <b>34%</b>, with visible bursts during repeated screen transitions.
+</p>
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>After</th>
+</tr>
+
+<tr>
+<td>
+<img width="100%" alt="reviews-profile-after" src="https://github.com/user-attachments/assets/f4544785-07ba-409b-b579-7d6ad287d736" />
+
+<p>
+<b>System Trace — after optimization.</b>
+CPU utilization appears flatter and slightly more stable during the same navigation flow. Peak utilization dropped to approximately <b>23%</b>, with fewer aggressive spikes while exploring reviews.
+</p>
+</td>
+</tr>
+</table>
+
+
+### Code diff (representative snippet)
+
+**File:** `app/src/main/java/com/wheels/app/features/reviews/domain/model/RideReviewModels.kt`
+
+#### Before
+
+The original implementation prioritized readability through chained collection operations, but this came at the cost of repeated scans over the same data. For every driver, the code created temporary collections and recomputed statistics independently. Although each individual operation was relatively small, together they increased CPU activity during repeated recomputation while users navigated between driver review screens.
+
+```kotlin id="c1a9x2"
+fun calculateDriverReviewSummary(
+    reviews: List<RideReview>
+): Map<String, DriverReviewSummary> {
+
+    return reviews
+        .groupBy { it.driverId }
+        .mapValues { entry ->
+
+            val ratedReviews =
+                entry.value.filter { it.hasRating }
+
+            val breakdown =
+                (5 downTo 1).associateWith { star ->
+                    ratedReviews.count { it.stars == star }
+                }
+
+            val averageRating =
+                ratedReviews.sumOf { it.stars }
+                    .toDouble() / ratedReviews.size
+
+            DriverReviewSummary(
+                ...
+            )
+        }
+}
+```
+
+#### After
+
+The optimized implementation performs all aggregation work during a single traversal of the reviews list. Instead of repeatedly filtering and recounting data, the code maintains a lightweight accumulator object for each driver and updates all metrics immediately as reviews are processed. This removes unnecessary collection traversals and reduces temporary allocations while preserving identical application behavior and output values.
+
+
+```kotlin id="z8k4m1"
+fun calculateDriverReviewSummary(
+    reviews: List<RideReview>
+): Map<String, DriverReviewSummary> {
+
+    data class DriverReviewAccumulator(
+        var reviewCount: Int = 0,
+        var ratedReviewCount: Int = 0,
+        var ratingTotal: Int = 0,
+        val starCounts: IntArray = IntArray(6)
+    )
+
+    val accumulators =
+        linkedMapOf<String, DriverReviewAccumulator>()
+
+    for (review in reviews) {
+
+        val accumulator =
+            accumulators.getOrPut(review.driverId) {
+                DriverReviewAccumulator()
+            }
+
+        accumulator.reviewCount += 1
+
+        if (review.hasRating) {
+            accumulator.ratedReviewCount += 1
+            accumulator.ratingTotal += review.stars
+            accumulator.starCounts[review.stars] += 1
+        }
+    }
+
+    return accumulators.mapValues { ... }
+}
+```
+
+### Why this works
+
+* The old implementation repeatedly traversed the same collections for filtering, counting, and averaging. Although each operation individually was inexpensive, together they multiplied the amount of work done during summary recomputation.
+* The optimized version performs aggregation during a single traversal of the reviews list, reducing repeated iteration overhead.
+* The accumulator approach also reduces temporary collection creation (`groupBy`, filtered lists, repeated counting passes), which helps keep CPU activity more stable during rapid navigation.
+* Because the optimization targets computation efficiency rather than rendering or caching, the impact is primarily visible in CPU traces instead of memory or battery usage.
+* The optimization preserves identical application behavior while making the review summary recomputation path cheaper under repeated UI interactions.
+
 
 ---
 
