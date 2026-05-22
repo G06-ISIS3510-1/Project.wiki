@@ -72,21 +72,21 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 
 **What it does and why it is new.** No FAQ existed before Sprint 4. The Help Center reduces support load and acts as the entry point for BQ-J4 (proportion of help sessions that resolve without escalating to "contact support"). It is fully offline-readable once seeded.
 
-##### Multi-threading strategy (rubric: Stream 5 + Isolates 10 + Future 5 + Future+handler+async/await 10 = 30 pts)
+##### Multi-threading strategy
 
 - **`Isolate.spawn`** builds a fuzzy search index over all cached articles on first launch (or when the article corpus changes); subsequent searches dispatch the query into the isolate and receive a ranked list of `articleId`s. The isolate exchanges `SendPort`/`ReceivePort` messages with the UI isolate; only the resulting score-sorted ids cross the boundary.
 - **`Stream<List<HelpArticle>>`** subscribed to Firestore `help_articles` for live FAQ updates and editorial fixes.
 - **`Future.wait`** loads in parallel: cached articles (Hive), user bookmarks (Hive), categories (Hive), and last search query (SharedPreferences).
 - **`async/await` + per-source handler** wraps individual article fetches and feedback submissions, surfacing error/loading state to the UI without coupling sources.
 
-##### Local storage strategy (rubric: Hive 5 + SharedPreferences 5 = 10 pts)
+##### Local storage strategy 
 
 - **Hive box `help_articles_box_v1`** stores the article corpus (titles, slugs, bodies in Markdown, category, last-updated timestamp, image URLs). Indexed in-memory by category and slug.
 - **Hive box `help_bookmarks_box_v1`** stores user bookmarks (article id, savedAt, `pending_sync` flag).
 - **Hive list `pending_help_feedback`** queues offline "was this helpful?" votes.
 - **SharedPreferences key `help_last_query:<userId>`** stores the last typed query so the user resumes where they left off.
 
-##### Caching strategy (rubric: LRU 10 + image library 5 = 15 pts)
+##### Caching strategy 
 
 - **`MemoryLruCache<String, HelpArticle>`** from `lib/shared/cache/memory_lru_cache.dart` with `capacity = 30`. Justification: a help session typically visits 3–8 articles; 30 keeps the entire session hot across back-navigations and any related-article taps without bloating memory. `get()` promotes to most-recent; `put()` evicts least-recent when over capacity. Invalidation: any Firestore update for an article id evicts the entry; on re-read the fresh body is re-cached.
 - **`cached_network_image`** for embedded article images with `memCacheWidth: 800` and a `placeholder` widget for graceful loading.
@@ -323,7 +323,7 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 
 ## 4. Sprint 4 — New Business Questions (max 20 pts)
 
-All Sprint 4 BQs are powered by the same analytics pipeline used in Sprint 2/3 (Firestore → Power Query → Looker Studio) and visualized in the **same single Looker Studio dashboard** — that is a hard requirement on the Viva-Voce rubric.
+All Sprint 4 BQs are powered by the same analytics pipeline used in Sprint 2/3 (Firestore → Power Query → Looker Studio) and visualized in the **same single Looker Studio dashboard**.
 
 | ID | BQ | Type | Member | Implementation view (App side) | Data source |
 | --- | --- | --- | --- | --- | --- |
@@ -501,13 +501,6 @@ ListView.separated(
 - Splitting the monolithic `ConsumerWidget` into per-section `Consumer`s shrinks the build scope. The dirty section is the only one whose `build()` runs; the rest stays clean.
 - `addRepaintBoundaries: false` removes Flutter's default per-child `RepaintBoundary`, which would have nested redundantly inside our explicit one and added pointless layers.
 - `cacheExtent: 600` pre-builds tiles roughly one screen-height ahead of the viewport so scroll never blocks on layout for a newly visible tile.
-
-### What this earns under the rubric
-
-- Two clear before/after captures from a real device under `flutter run --profile`.
-- Two distinct measurable improvements (`−70 %` and `−74 %` on raster worst case).
-- Both worst-case frames moved from "Raster Jank Detected" to "no jank detected".
-- The fix uses three recognised optimisation primitives — `RepaintBoundary`, scoped `Consumer` rebuilds, and `cacheExtent` — applied in the right place for the right reason.
 
 ## 5.2 Martín — `DashboardScreen` cold start + first frame
 
