@@ -375,60 +375,82 @@ Both worst-case frames went from being explicitly flagged with "Raster Jank Dete
 
 ### Evidence
 
-#### Browse view scroll — before / after
+### Browse view scroll — before / after
 
 <table>
 <tr>
-<th width="50%">Before</th>
-<th width="50%">After</th>
+<th>Before</th>
 </tr>
 <tr>
 <td>
 <img width="100%" alt="browse-frame-chart-before" src="https://github.com/user-attachments/assets/bc2c3407-83f6-4302-9546-64c66bb6020e" />
-<sub><b>Frame timeline.</b> Visible 28 ms raster spike at frame 656.</sub>
-</td>
-<td>
-<img width="100%" alt="browse-frame-chart-after" src="https://github.com/user-attachments/assets/6b07c8fc-acb1-4bc3-af81-4fc6cacadcee" />
-<sub><b>Same scroll.</b> No spikes; every frame within the 8.3 ms budget.</sub>
+<p><b>Frame timeline.</b> Visible 28 ms raster spike at frame 656.</p>
 </td>
 </tr>
 <tr>
 <td>
 <img width="100%" alt="browse-frame-analysis-before" src="https://github.com/user-attachments/assets/4128347e-0a97-48fb-ab47-96b61da5d6c7" />
-<sub><b>Frame 656 detail.</b> Raster <b>28.2 ms</b> — "Raster Jank Detected".</sub>
-</td>
-<td>
-<img width="100%" alt="browse-frame-analysis-after" src="https://github.com/user-attachments/assets/aef578ab-8bb3-431e-8ac7-3114a1206806" />
-<sub><b>Frame 656 detail.</b> Raster <b>8.5 ms</b> — "No suggestions for this frame - no jank detected".</sub>
+<p><b>Frame 656 detail.</b> Raster <b>28.2 ms</b> — "Raster Jank Detected".</p>
 </td>
 </tr>
 </table>
 
-#### Category listing scroll — before / after
+<br/>
 
 <table>
 <tr>
-<th width="50%">Before</th>
-<th width="50%">After</th>
+<th>After</th>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="browse-frame-chart-after" src="https://github.com/user-attachments/assets/6b07c8fc-acb1-4bc3-af81-4fc6cacadcee" />
+<p><b>Frame timeline (Same scroll as before).</b> No spikes; every frame within the 8.3 ms budget.</p>
+</td>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="browse-frame-analysis-after" src="https://github.com/user-attachments/assets/aef578ab-8bb3-431e-8ac7-3114a1206806" />
+<p><b>Frame 656 detail.</b> Raster <b>8.5 ms</b> — "No suggestions for this frame - no jank detected".</p>
+</td>
+</tr>
+</table>
+
+### Category listing scroll — before / after
+
+<table>
+<tr>
+<th>Before</th>
 </tr>
 <tr>
 <td>
 <img width="100%" alt="category-frame-chart-before" src="https://github.com/user-attachments/assets/d8e95d82-bbc5-4d48-aa99-f85320dac9c5" />
-<sub><b>Frame timeline.</b> Several jank spikes during the 5-second scroll.</sub>
-</td>
-<td>
-<img width="100%" alt="category-frame-chart-after" src="https://github.com/user-attachments/assets/d16073e0-278a-448f-be72-e580c48a9d4a" />
-<sub><b>Same scroll.</b> Bars are flat; raster stays well under budget.</sub>
+<p><b>Frame timeline.</b> Several jank spikes during the 5-second scroll.</p>
 </td>
 </tr>
 <tr>
 <td>
 <img width="100%" alt="category-frame-analysis-before" src="https://github.com/user-attachments/assets/459165cb-46db-4cc7-ac93-fedc73ddccfb" />
-<sub><b>Frame 1520 detail.</b> Raster <b>9.6 ms</b> — "Raster Jank Detected".</sub>
+<p><b>Frame 1520 detail.</b> Raster <b>9.6 ms</b> — "Raster Jank Detected".</p>
 </td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>After</th>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="category-frame-chart-after" src="https://github.com/user-attachments/assets/d16073e0-278a-448f-be72-e580c48a9d4a" />
+<p><b>Frame timeline (Same scroll).</b> Bars are flat; raster stays well under budget.</p>
+</td>
+</tr>
+<tr>
 <td>
 <img width="100%" alt="category-frame-analysis-after" src="https://github.com/user-attachments/assets/91582a67-35c7-4896-8a1a-f11e59da549c" />
-<sub><b>Frame 3543 detail.</b> Raster <b>2.5 ms</b> — "No suggestions for this frame - no jank detected".</sub>
+<p><b>Frame 3543 detail.</b> Raster <b>2.5 ms</b> — "No suggestions for this frame - no jank detected".</p>
 </td>
 </tr>
 </table>
@@ -694,45 +716,3 @@ You can check the full Sprint 3 Caching strategies list [here](https://github.co
 | Mauricio | **TODO** |
 | Samara | • Implemented **Favorite Drivers for Passengers** feature in Kotlin with Room persistence, deferred synchronization, `LruCache` caching, and Glide image caching.<br>• Implemented eventual connectivity strategies for offline favorite-driver persistence and automatic synchronization on reconnect.<br>• Implemented local storage using Room for favorite-driver persistence.<br>• Implemented asynchronous loading and synchronization using Kotlin Coroutines with `Dispatchers.IO` and `Dispatchers.Main`.<br>• Implemented BQ-K4-2 (Type 4 — most favorited drivers by passengers) through the analytics pipeline.<br>• Delivered two new views: `FavoriteDriversActivity`, `FavoriteDriverDetailActivity`.<br>• Micro-optimized `RidesNearMeActivity` using `DiffUtil`, Glide thumbnail resizing, and cached nearby rides loading to improve RecyclerView rendering performance. |
 | Andrés | **TODO** |
-
-
-
-#### Category listing scroll — before / after
-
-<table>
-<tr>
-<th>Before</th>
-</tr>
-<tr>
-<td>
-<img width="100%" alt="category-frame-chart-before" src="https://github.com/user-attachments/assets/d8e95d82-bbc5-4d48-aa99-f85320dac9c5" />
-<p><b>Frame timeline.</b> Several jank spikes during the 5-second scroll.</p>
-</td>
-</tr>
-<tr>
-<td>
-<img width="100%" alt="category-frame-analysis-before" src="https://github.com/user-attachments/assets/459165cb-46db-4cc7-ac93-fedc73ddccfb" />
-<p><b>Frame 1520 detail.</b> Raster <b>9.6 ms</b> — "Raster Jank Detected".</p>
-</td>
-</tr>
-</table>
-
-<br/>
-
-<table>
-<tr>
-<th>After</th>
-</tr>
-<tr>
-<td>
-<img width="100%" alt="category-frame-chart-after" src="https://github.com/user-attachments/assets/d16073e0-278a-448f-be72-e580c48a9d4a" />
-<p><b>Frame timeline (Same scroll as before).</b> Bars are flat; raster stays well under budget.</p>
-</td>
-</tr>
-<tr>
-<td>
-<img width="100%" alt="category-frame-analysis-after" src="https://github.com/user-attachments/assets/91582a67-35c7-4896-8a1a-f11e59da549c" />
-<p><b>Frame 3543 detail.</b> Raster <b>2.5 ms</b> — "No suggestions for this frame - no jank detected".</p>
-</td>
-</tr>
-</table>
