@@ -502,21 +502,211 @@ ListView.separated(
 - `addRepaintBoundaries: false` removes Flutter's default per-child `RepaintBoundary`, which would have nested redundantly inside our explicit one and added pointless layers.
 - `cacheExtent: 600` pre-builds tiles roughly one screen-height ahead of the viewport so scroll never blocks on layout for a newly visible tile.
 
-## 5.2 Martín — `DashboardScreen` cold start + first frame
+## 5.2 Martín — `RidesSearchScreen` rendering during scroll and filter changes
 
-**Target metric.** Time-to-first-meaningful-paint on the dashboard (today: many providers fire in `initState`, blocking the first frame).
+**Device:** Pixel 7 API 35 emulator, Android 15.  
+**Build:** `flutter run --profile`  
+**Engine:** Impeller
 
-**Hypothesis.** Non-critical providers (wallet summary, payment history) currently load synchronously alongside critical ones (current ride). The dashboard image header also forces a full-resolution decode on the UI thread.
+### Hypothesis
 
-**Plan.**
-1. **Baseline.** Cold-start app, record the Timeline of `DashboardScreen` first paint via DevTools Performance + Cold-start instrumentation.
-2. **Apply.**
-   - Defer non-critical provider initialization via `WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(...))` after the first frame.
-   - Add `precacheImage` for the dashboard hero image during splash.
-   - Wrap each independent card in a `RepaintBoundary`.
-   - Use `Selector` / `provider.select` for the wallet balance widget so it does not rebuild the whole card on unrelated state changes.
-3. **Post-change profile.** Re-measure cold-start.
-4. **Deliverables in Wiki.** Cold-start time before/after, screenshots of the Timeline frame chart.
+`RidesSearchScreen` was rendering ride results eagerly inside a single scrollable layout. The screen combined the gradient header, search form, sort chips, Smart Match banner, and the full results list in one scroll tree. Inside the results section, all ride cards were emitted at once using a `Column + for`, so off-screen cards were still being built and painted during scroll.
+
+Because each ride card is visually rich, containing avatar, rating row, verification badge, large fare text, route container, and metrics, this eager rendering increased raster cost during scroll and filter changes. The baseline capture in Flutter DevTools confirmed that the bottleneck was primarily in rasterization rather than in Dart-side UI work.
+
+### Fix
+
+- Replaced eager result rendering (`Column + for`) with lazy sliver-based rendering using `CustomScrollView` + `SliverList.builder`.
+- Removed the older eager scroll composition so the results list is now built only as needed by the viewport.
+- Wrapped visually independent sections in `RepaintBoundary`:
+  - `AppGradientHeader`
+  - search card
+  - sort bar
+  - Smart Match notice
+  - cached-results notice
+  - section title
+  - each `_RideResultCard`
+- Increased `cacheExtent` to `720` so nearby cards can finish building slightly ahead of the viewport during fast scroll.
+
+### Before / after on the worst-case frame
+
+| Scenario | Raster — before | Raster — after | Δ |
+| --- | --- | --- | --- |
+| **Scroll + filter interaction** | **22.5 ms** (frame 1647, `Raster Jank Detected`) | **21.8 ms** (frame 2615, `Raster Jank Detected`) | **−3.1%** |
+
+### Qualitative improvement
+
+Although the worst-case raster frame remained above budget, the timeline became noticeably more stable after the change:
+
+- fewer red jank bars across the recorded interaction
+- smoother scroll during repeated filter changes
+- average FPS improved from **59 FPS** to **60 FPS**
+
+This means the optimization did not fully eliminate raster jank, but it **reduced the frequency of spikes and stabilized the overall interaction**.
+
+### Evidence
+
+#### Before
+
+- **Frame timeline.** Multiple jank spikes appeared during scroll and filter changes, with repeated red bars across the captured interaction.
+- **Frame 1647 detail.** Raster **22.5 ms** — `Raster Jank Detected`.
+
+#### After
+
+- **Frame timeline.** The interaction became more stable, with fewer red bars and a steadier frame distribution.
+- **Frame 2615 detail.** Raster **21.8 ms** — `Raster Jank Detected`.
+
+### Code diff (representative snippet)
+
+```dart
+// before
+Widget _buildResultsSection(List<RidesEntity> results, ...) {
+  return Column(
+    children: [
+      _sectionTitle('Available Drivers', '${results.length} rides'),
+      for (var index = 0; index < results.length; index++) ...[
+        _RideResultCard(...),
+        const SizedBox(height: AppSpacing.m),
+      ],
+    ],
+  );
+}
+
+// after
+Widget _buildResultsSection(
+  List<RidesEntity> results, {
+  bool isCached = false,
+  required bool isOnline,
+}) {
+  return SliverMainAxisGroup(
+    slivers: [
+      SliverToBoxAdapter(
+        child: RepaintBoundary(
+          child: _sectionTitle('Available Drivers', '${results.length} rides'),
+        ),
+      ),
+      SliverList.builder(
+        itemCount: results.length,
+        itemBuilder: (context, index) {
+          final ride = results[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.m),
+            child: RepaintBoundary(
+              child: _RideResultCard(
+                ride: ride,
+                isBestMatch: _sort == RideSortOption.smartMatch && index == 0,
+                onTap: () => context.go(AppRoutes.rideDetailsById(ride.id)),
+              ),
+            ),
+          );
+        },
+      ),
+    ],
+  );
+}
+// after: main scroll structure
+return Scaffold(
+  backgroundColor: palette.background,
+  bottomNavigationBar: AppBottomNav(
+    currentTab: AppBottomNavTab.middle,
+    role: role,
+  ),
+  body: SafeArea(
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 430),
+        child: CustomScrollView(
+          cacheExtent: 720,
+          slivers: [
+            SliverToBoxAdapter(
+              child: RepaintBoundary(
+                child: AppGradientHeader(...),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.all(AppSpacing.m),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: RepaintBoundary(child: _searchCard()),
+                  ),
+                  SliverToBoxAdapter(
+                    child: RepaintBoundary(child: _sortBar(...)),
+                  ),
+                  SliverToBoxAdapter(
+                    child: RepaintBoundary(child: _smartMatchNotice()),
+                  ),
+                  resultsSection,
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+);
+```
+### Why this works
+
+- `SliverList.builder` renders ride cards lazily, so off-screen results are no longer built and painted eagerly during every interaction.
+- `RepaintBoundary` isolates expensive visual subtrees into separate compositor layers. When nearby UI changes, Flutter can reuse those layers instead of repainting the whole scroll region.
+- Moving to `CustomScrollView` avoids composing the full results list inside a single eager scroll layout, which better matches the rendering model of a long, card-heavy screen.
+- Increasing `cacheExtent` slightly reduces the chance that a newly visible card blocks scroll while it is being built right at the edge of the viewport.
+
+### Result summary
+
+- worst raster frame: **22.5 ms -> 21.8 ms**
+- delta: **-0.7 ms**
+- improvement: **-3.1%**
+- average FPS: **59 -> 60**
+- timeline stability improved
+- jank frequency decreased during the profiled interaction
+
+Even though the worst frame remained above budget, the screen now scrolls more consistently and does less unnecessary rendering work during result display.
+### Evidence
+
+### Scroll + filter interaction — before / after
+
+<table>
+<tr>
+<th>Before</th>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="rides-search-frame-chart-before" src="https://github.com/user-attachments/assets/80bd5fed-9d48-4e99-8faa-3663ed560aae" />
+<p><b>Frame timeline.</b> Multiple jank spikes during scroll and filter changes.</p>
+</td>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="rides-search-frame-analysis-before" src="https://github.com/user-attachments/assets/736bf2f5-faed-4a2e-99c2-8f3374f9af84" />
+<p><b>Frame 1647 detail.</b> Raster <b>22.5 ms</b> — "Raster Jank Detected".</p>
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>After</th>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="rides-search-frame-chart-after" src="https://github.com/user-attachments/assets/6453deb5-3bbf-4b19-9272-ff1488a57680" />
+<p><b>Frame timeline.</b> Fewer jank spikes and a more stable interaction after the optimization.</p>
+</td>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="rides-search-frame-analysis-after" src="https://github.com/user-attachments/assets/88c3bac3-32e3-419a-8587-2709ec1d02d7" />
+<p><b>Frame 2615 detail.</b> Raster <b>21.8 ms</b> — "Raster Jank Detected".</p>
+</td>
+</tr>
+</table>
+
 
 ## 5.3 Raúl — `ReviewsScreen` image-heavy list
 
