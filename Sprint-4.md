@@ -10,7 +10,7 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 
 | Member | Platform | Sprint 4 feature | Views (S4, ×2) | New BQ (S4) | Micro-optimization target |
 | --- | --- | --- | --- | --- | --- |
-| Jorge Bustamante | Flutter | **Help Center & FAQ** | `HelpCenterScreen`, `HelpArticleScreen` | BQ-J4 (Type 3) — % of help sessions resolved without contacting support | `RidesSearchScreen` list rendering |
+| Jorge Bustamante | Flutter | **Help Center & FAQ** | `HelpCenterScreen`, `HelpArticleScreen` | BQ-J4 (Type 3) — % of help sessions resolved without contacting support | `HelpCenterScreen` list rendering |
 | Martín Del Gordo | Flutter | **Saved Destinations & Trip Planner** | `SavedDestinationsScreen`, `SavedDestinationDetailScreen` | BQ-M4 (Type 4) — Most-saved destinations across users | `DashboardScreen` cold start + first frame |
 | Raúl Insuasty | Flutter | **Smart Notifications & Inbox** | `NotificationInboxScreen`, `NotificationPreferencesScreen` | BQ-R4 (Type 3) — Notification open-rate within 1 h by category | `ReviewsScreen` image-heavy lists |
 | Mauricio Urrego | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
