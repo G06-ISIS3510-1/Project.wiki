@@ -14,7 +14,7 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 | Martín Del Gordo | Flutter | **Saved Destinations & Trip Planner** | `SavedDestinationsScreen`, `SavedDestinationDetailScreen` | BQ-M4 (Type 4) — Most-saved destinations across users | `DashboardScreen` cold start + first frame |
 | Raúl Insuasty | Flutter | **Smart Notifications & Inbox** | `NotificationInboxScreen`, `NotificationPreferencesScreen` | BQ-R4 (Type 3) — Notification open-rate within 1 h by category | `ReviewsScreen` image-heavy lists |
 | Mauricio Urrego | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
-| Samara Martínez | Kotlin | Favorite Drivers for Passengers | FavoriteDriversActivity, FavoriteDriverDetailActivity | BQ-K4-2 (Type 4) — Which drivers are saved most often as favorites by passengers? | RidesNearMeActivity nearby rides list rendering optimization |
+| Samara Martínez | Kotlin | Favorite Drivers for Passengers | `FavoriteDriversActivity`, `FavoriteDriverDetailActivity` | BQ-K4-2 (Type 4) — Which drivers are saved most often as favorites by passengers? | `RidesNearMeActivity` nearby rides list rendering optimization |
 | Andrés Neira | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
 
 > **Coverage matrix per Flutter feature.** Each row below collects ≥1 strategy in every column — so the grader can verify any of the three features against any single column.
