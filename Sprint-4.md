@@ -694,3 +694,45 @@ You can check the full Sprint 3 Caching strategies list [here](https://github.co
 | Mauricio | **TODO** |
 | Samara | • Implemented **Favorite Drivers for Passengers** feature in Kotlin with Room persistence, deferred synchronization, `LruCache` caching, and Glide image caching.<br>• Implemented eventual connectivity strategies for offline favorite-driver persistence and automatic synchronization on reconnect.<br>• Implemented local storage using Room for favorite-driver persistence.<br>• Implemented asynchronous loading and synchronization using Kotlin Coroutines with `Dispatchers.IO` and `Dispatchers.Main`.<br>• Implemented BQ-K4-2 (Type 4 — most favorited drivers by passengers) through the analytics pipeline.<br>• Delivered two new views: `FavoriteDriversActivity`, `FavoriteDriverDetailActivity`.<br>• Micro-optimized `RidesNearMeActivity` using `DiffUtil`, Glide thumbnail resizing, and cached nearby rides loading to improve RecyclerView rendering performance. |
 | Andrés | **TODO** |
+
+
+
+#### Category listing scroll — before / after
+
+<table>
+<tr>
+<th>Before</th>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="category-frame-chart-before" src="https://github.com/user-attachments/assets/d8e95d82-bbc5-4d48-aa99-f85320dac9c5" />
+<p><b>Frame timeline.</b> Several jank spikes during the 5-second scroll.</p>
+</td>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="category-frame-analysis-before" src="https://github.com/user-attachments/assets/459165cb-46db-4cc7-ac93-fedc73ddccfb" />
+<p><b>Frame 1520 detail.</b> Raster <b>9.6 ms</b> — "Raster Jank Detected".</p>
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>After</th>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="category-frame-chart-after" src="https://github.com/user-attachments/assets/d16073e0-278a-448f-be72-e580c48a9d4a" />
+<p><b>Frame timeline (Same scroll as before).</b> Bars are flat; raster stays well under budget.</p>
+</td>
+</tr>
+<tr>
+<td>
+<img width="100%" alt="category-frame-analysis-after" src="https://github.com/user-attachments/assets/91582a67-35c7-4896-8a1a-f11e59da549c" />
+<p><b>Frame 3543 detail.</b> Raster <b>2.5 ms</b> — "No suggestions for this frame - no jank detected".</p>
+</td>
+</tr>
+</table>
