@@ -2,7 +2,6 @@
 
 This wiki documents Sprint 4 of the Wheels project. It builds on Sprint 2 (initial implementation) and Sprint 3 (reliability strategies), and covers the new features, new business questions, new views, micro-optimization work, and the consolidated value proposition.
 
-> **How to read this document.** Each table tags features/BQs/views/strategies with their original sprint (**S2**, **S3**, or **S4**) so the grader can verify Sprint 4 deltas without re-reading prior wikis.
 
 ## 0. Team and Platform Distribution
 
@@ -17,7 +16,7 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 | Samara Martínez | Kotlin | Favorite Drivers for Passengers | `FavoriteDriversActivity`, `FavoriteDriverDetailActivity` | BQ-K4-2 (Type 4) — Which drivers are saved most often as favorites by passengers? | `RidesNearMeActivity` nearby rides list rendering optimization |
 | Andrés Neira | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
 
-> **Coverage matrix per Flutter feature.** Each row below collects ≥1 strategy in every column — so the grader can verify any of the three features against any single column.
+**Coverage matrix per Flutter feature.** Each row below collects ≥1 strategy in every column:
 
 | Member / Feature | Multi-threading | Local Storage | Caching | EvC |
 | --- | --- | --- | --- | --- |
@@ -28,9 +27,7 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 
 ---
 
-## 1. Value Proposition (Sprint 4 — Wiki §2, max 10 pts)
-
-> Draft justification. Edit before delivery if any number changes.
+## 1. Value Proposition (max 10 pts)
 
 Wheels is a campus-first ride-sharing platform for Uniandes that turns daily commuting between students into a safer, cheaper, and more predictable experience. The value proposition crystallized after the Sprint 2/3 implementation work and is grounded in four pillars that map directly to features and business questions already shipped:
 
@@ -43,27 +40,11 @@ Wheels is a campus-first ride-sharing platform for Uniandes that turns daily com
 
 ---
 
-## 2. Sprint 4 Deliverable Overview
-
-| Wiki section | Sprint 4 requirement | Owner | Status |
-| --- | --- | --- | --- |
-| §1 Value proposition | 10 pts | Jorge (draft) | ⚠️ Draft, review with team |
-| §3 Sprint 4 features (6 features, each with ≥2 views and 4-column coverage) | 80 pts | All members | 🔲 Flutter spec'd, Kotlin TODO |
-| §4 Sprint 4 new views (≥6 across platforms) | 15 pts | All members | 🔲 Flutter spec'd, Kotlin TODO |
-| §5 Sprint 4 new BQs (6 new BQs in one Looker dashboard) | 20 pts | All members + Martín (pipeline) | 🔲 Flutter spec'd, Kotlin TODO |
-| §6 Micro-optimization (profiler before/after) | 40 pts | All members | 🔲 To execute |
-| §9 Consolidated feature list (S2 + S3 + S4) | bloqueante | Jorge | ⚠️ Drafted |
-| §10–§14 Consolidated EvC / Local Storage / Multi-threading / Caching | bloqueante | Jorge | ⚠️ Drafted |
-| §15 Distribution (APK + Firebase) | bloqueante | TBD | 🔲 TODO |
-| §16 Ethics video | 46 pts | TBD | 🔲 TODO |
-
----
-
-## 3. Sprint 4 — New Features (max 80 pts)
+## 2. Sprint 4 — New Features (max 80 pts)
 
 Each Flutter feature below exercises **all four** strategy columns (Multi-threading, Local Storage, Caching, EvC) and ships **two new views**.
 
-### 3.1 Flutter (Jorge, Martín, Raúl)
+### 2.1 Flutter (Jorge, Martín, Raúl)
 
 #### Feature F-S4-1 — Help Center & FAQ (Jorge)
 
@@ -233,7 +214,7 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 
 ---
 
-### 3.2 Kotlin (TODO — Mauricio, Samara, Andrés)
+### 2.2 Kotlin
 #### Feature K-S4-2 — Favorite Drivers for Passengers (Samara)
 
 **New views (×2).**
@@ -299,17 +280,9 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 * `FavoriteDriverDetailActivity.kt`
 * `FavoriteDriverAdapter.kt`
 
-| ID | Member | Feature name | Views (×2) | EvC strategy | MT strategy | Local storage | Caching |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| K-S4-1 | Mauricio | **TODO** | **TODO ×2** | **TODO** | **TODO** | **TODO** | **TODO** |
-| K-S4-2 | Samara | **TODO** | **TODO ×2** | **TODO** | **TODO** | **TODO** | **TODO** |
-| K-S4-3 | Andrés | **TODO** | **TODO ×2** | **TODO** | **TODO** | **TODO** | **TODO** |
-
-> **Constraint for the Kotlin team.** Mirror the Flutter coverage: every Kotlin feature should also cover all four columns. Kotlin rubric preferences: multi-threading uses nested coroutines with `Dispatchers.IO` + `Dispatchers.Main`; local-storage prefers Room/SQLite (10 pts); caching prefers `LruCache`/`ArrayMap` with documented capacity/eviction (10 pts); image cache via Glide/Coil/Picasso (5 pts).
-
 ---
 
-## 4. Sprint 4 — New Views (max 15 pts)
+## 3. Sprint 4 — New Views (max 15 pts)
 
 | ID | Platform | View | Member |
 | --- | --- | --- | --- |
@@ -326,11 +299,11 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 | V-S4-11 | Kotlin | **TODO** | Andrés |
 | V-S4-12 | Kotlin | **TODO** | Andrés (or his second view) |
 
-> Spec requires `views_in_platform_a + views_in_platform_b = X` where X ≥ 6. We are overdelivering on the Flutter side (6 views from 3 members) to maximize the BQ/feature points; the Kotlin team should mirror with 2 per member if time allows, otherwise 1 per member is the minimum.
+> Spec requires `views_in_platform_a + views_in_platform_b = X` where X ≥ 6. We are overdelivering on the Flutter side (6 views from 3 members) to maximize the BQ/feature points.
 
 ---
 
-## 5. Sprint 4 — New Business Questions (max 20 pts)
+## 4. Sprint 4 — New Business Questions (max 20 pts)
 
 All Sprint 4 BQs are powered by the same analytics pipeline used in Sprint 2/3 (Firestore → Power Query → Looker Studio) and visualized in the **same single Looker Studio dashboard** — that is a hard requirement on the Viva-Voce rubric.
 
@@ -350,15 +323,13 @@ All Sprint 4 BQs are powered by the same analytics pipeline used in Sprint 2/3 (
 - Sprint 3 BQs: ride distribution by time/day (Martín, Raúl), feedback engagement (Mauricio), rides per day (Jorge), Rides-Near-Me usage frequency (Samara), open-time of rides (Andrés).
 - Sprint 4 BQs touch new entities (help articles, saved destinations, notifications) and ask new aggregations.
 
-**Pipeline reminder for the Viva-Voce.** During the demo, each presenter must show: (a) the mobile screen displaying the BQ result, (b) the same number on the Looker Studio tile of the **single shared dashboard**, (c) the Firestore collection that backs the metric. No manual exports, no downloaded CSVs, one dashboard.
-
 ---
 
-## 6. Micro-optimization (max 40 pts)
+## 5. Micro-optimization (max 40 pts)
 
 Each Flutter member picks one existing screen (S2/S3), profiles it **before** any change, applies a focused optimization, profiles it **again**, and includes both screenshots + code snippets in this section. Use **Flutter DevTools → Performance** (and **Memory** when relevant) on a release build, on a real Android device.
 
-## 6.1 Jorge — `HelpCenterScreen` list rendering
+## 5.1 Jorge — `HelpCenterScreen` list rendering
 
 **Device:** Samsung Galaxy S20 FE, Android 13, 120 Hz display (frame budget = 8.33 ms). **Build:** `flutter run --profile`. **Engine:** Impeller.
 
@@ -498,7 +469,7 @@ ListView.separated(
 - Both worst-case frames moved from "Raster Jank Detected" to "no jank detected".
 - The fix uses three recognised optimisation primitives — `RepaintBoundary`, scoped `Consumer` rebuilds, and `cacheExtent` — applied in the right place for the right reason.
 
-### 6.2 Martín — `DashboardScreen` cold start + first frame
+### 5.2 Martín — `DashboardScreen` cold start + first frame
 
 **Target metric.** Time-to-first-meaningful-paint on the dashboard (today: many providers fire in `initState`, blocking the first frame).
 
@@ -514,7 +485,7 @@ ListView.separated(
 3. **Post-change profile.** Re-measure cold-start.
 4. **Deliverables in Wiki.** Cold-start time before/after, screenshots of the Timeline frame chart.
 
-### 6.3 Raúl — `ReviewsScreen` image-heavy list
+### 5.3 Raúl — `ReviewsScreen` image-heavy list
 
 **Target metric.** Rasterizer time and memory used when scrolling the reviews list with avatars.
 
@@ -529,7 +500,7 @@ ListView.separated(
 3. **Post-change profile.**
 4. **Deliverables in Wiki.** Rasterizer time before/after, memory delta snapshot.
 
-### 6.4 Mauricio / Samara / Andrés — TODO
+### 5.4 Mauricio / Samara / Andrés — TODO
 
 | Member | Target screen | Strategy | Status |
 | --- | --- | --- | --- |
@@ -539,33 +510,11 @@ ListView.separated(
 
 ---
 
-## 7. Sprint 4 — Existing Functionalities With Required Updates
+## 6. Consolidated list of functionalities and design details (S2 + S3 + S4)
 
-Carry-over fixes from Viva-Voce 2/3 feedback (track here so they are not forgotten):
+### 6.1 Consolidated list of features
 
-- [ ] **TODO** — list any feedback received in S3 oral exam that requires re-implementation in S4 (per Sprint 4 spec, point 1).
-
----
-
-## 8. Distribution — APK + Firebase App Distribution
-
-> **Hard requirement.** Failure to deliver this on time = 0 in deliverable and oral exam (per Sprint 4 spec, point 9).
-
-| Item | Owner | Status |
-| --- | --- | --- |
-| Build signed APK (`./gradlew assembleRelease` from `android/`) | **TODO** | 🔲 |
-| Firebase App Distribution invitation name pattern `isis3510-<team>-flutter-Sprint4` | **TODO** | 🔲 |
-| Add TA gmails (request via Teams channel) | **TODO** | 🔲 |
-| Verify install on a real device (not emulator) | **TODO** | 🔲 |
-| Trial user with usable seed data (rides, payments, notifications, saved destinations, help articles) | **TODO** | 🔲 |
-
-iOS: not in scope unless the team builds iOS — confirm.
-
----
-
-## 9. Consolidated Feature List (S2 + S3 + S4)
-
-### Flutter
+#### Flutter
 
 | № | Sprint | Feature | Description |
 | - | --- | --- | --- |
@@ -577,7 +526,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 | 6 | **S4** | **Saved Destinations & Trip Planner (Martín)** | **SQLite-backed favorite destinations with offline-first writes, deferred Firestore sync, isolate-based distance batch, LRU distance cache, and detail screen.** |
 | 7 | **S4** | **Smart Notifications & Inbox (Raúl)** | **Persistent inbox + preferences screen with `Isolate.spawn` categorization, Firestore `Stream` live updates, Hive + SharedPreferences storage, LRU detail cache, and `cached_network_image` avatars.** |
 
-### Kotlin
+#### Kotlin
 
 | № | Sprint | Feature | Description |
 | - | --- | --- | --- |
@@ -600,7 +549,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 
 ---
 
-## 10. Consolidated Business Questions (S2 + S3 + S4)
+### 6.2 Consolidated Business Questions (S2 + S3 + S4)
 
 | № | Sprint | BQ | Type | Responsible |
 | - | --- | --- | --- | --- |
@@ -625,7 +574,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 
 ---
 
-## 11. Consolidated Eventual Connectivity Strategies
+### 6.3 Consolidated Eventual Connectivity Strategies
 
 > All Sprint 4 features add their own EvC strategy. The full S2/S3 list is preserved in the Sprint 3 wiki section 9.c; here only the Sprint 4 additions are detailed.
 
@@ -644,7 +593,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 
 ---
 
-## 12. Consolidated Local Storage Strategies
+### 6.4 Consolidated Local Storage Strategies
 
 | № | Sprint | Platform | Strategy | Storage | Member |
 | - | --- | --- | --- | --- | --- |
@@ -663,7 +612,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 
 ---
 
-## 13. Consolidated Multi-threading and Asynchronous Processing
+### 6.5 Consolidated Multi-threading and Asynchronous Processing
 
 | № | Sprint | Platform | Strategy | Member |
 | - | --- | --- | --- | --- |
@@ -684,7 +633,7 @@ iOS: not in scope unless the team builds iOS — confirm.
 
 ---
 
-## 14. Consolidated Caching Strategies
+### 6.6. Consolidated Caching Strategies
 
 | № | Sprint | Platform | Strategy | Data Structure | Member |
 | - | --- | --- | --- | --- | --- |
@@ -701,35 +650,20 @@ iOS: not in scope unless the team builds iOS — confirm.
 
 ---
 
-## 15. Sprint 4 — Repo Hygiene Checklist (process competence, 16 + 40 pts)
-
-> **If these are missing, the deliverable scores 0 and no member can present the oral exam.**
-
-- [ ] Sprint 4 milestone created in GitHub Issues.
-- [ ] One issue per new feature, view, BQ, and micro-optimization task.
-- [ ] Every issue assigned to its owner and tagged with the Sprint 4 milestone.
-- [ ] Every Sprint 4 commit pushed via a PR (squash + merge), referencing its issue.
-- [ ] Kanban board reflects the Sprint 4 issues (To Do / In Progress / Review / Done).
-- [ ] All members make commits before the deadline (the rubric explicitly checks per-member contribution).
-- [ ] No commit after deadline (GitHub uses UTC; deadline is **2026-05-23 05:00 GMT-5 = 2026-05-23 10:00 UTC**).
-- [ ] PR `develop → main` opened after S4 work is merged, before deadline.
-
----
-
-## 16. Ethics Video (max 46 pts)
+## 7. Ethics Video (max 46 pts)
 
 - [ ] **TODO** — assign owner, define script, record, link here.
 
 ---
 
-## 17. Repo Links
+## 8. Repo Links
 
 - Flutter: https://github.com/G06-ISIS3510-1/Flutter
 - Kotlin: https://github.com/G06-ISIS3510-1/Kotlin
 
 ---
 
-## 18. Contribution Table (Sprint 4)
+## 9. Contribution Table (Sprint 4)
 
 | Member | Sprint 4 contributions |
 | :--- | :--- |
