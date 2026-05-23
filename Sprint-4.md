@@ -69,7 +69,7 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 
 **New views (×2).**
 - `lib/features/help/presentation/screens/help_center_screen.dart` — search bar (debounced 300 ms), category grid (Account, Payments, Rides, Safety, Drivers), "Recently viewed" strip, "Most helpful" list, and an explicit "Contact support" CTA.
-- `lib/features/help/presentation/screens/help_article_screen.dart` — article body with embedded images, "was this helpful? 👍 / 👎" feedback row, "Related articles" list, and a back-to-search action.
+- `lib/features/help/presentation/screens/help_article_screen.dart` — article body with embedded images, "was this helpful?" feedback row, "Related articles" list, and a back-to-search action.
 
 **What it does and why it is new.** No FAQ existed before Sprint 4. The Help Center reduces support load and acts as the entry point for BQ-J4 (proportion of help sessions that resolve without escalating to "contact support"). It is fully offline-readable once seeded.
 
