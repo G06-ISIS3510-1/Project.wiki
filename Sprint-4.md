@@ -968,7 +968,7 @@ This removes repeated date-formatting work from the composable recomposition pat
 
 | Scenario | Duration | Profiler | Interaction |
 | --- | --- | --- | --- |
-| Open Home → scroll Frequent Destinations → return to Home repeatedly | 30 seconds | Android Studio `System Trace` + `Java/Kotlin Allocations` | Continuous recomposition and navigation |
+| Open Home → scroll Frequent Destinations → return to Home repeatedly | 6-7 seconds | Android Studio `System Trace` + `Java/Kotlin Allocations` | Continuous recomposition and navigation |
 
 ### Before / after profiling summary
 
