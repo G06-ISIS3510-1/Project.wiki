@@ -1512,6 +1512,7 @@ private fun observeCreateRideDraftPersistence() {
             }
     }
 }
+```
 
 ### Why this works
 - debounce() groups high-frequency transient typing events before persisting them, avoiding unnecessary writes for intermediate states that immediately become obsolete.
