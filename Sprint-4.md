@@ -1189,13 +1189,22 @@ data class HomeUiState(
 
 | № | Sprint | Feature | Description |
 | - | --- | --- | --- |
-| 1 | S2 | Trust and Fairness Score Calculation | Computes trust score from cancellations, punctuality, etc. |
-| 2 | S2 | Register and login | Account creation and authentication. |
-| 3 | S2 | Payment Gateway Integration (Mercado Pago) | External payment system for ride payments. |
-| 4 | S3 | Resilient Ride Search Restoration | Restores last successful ride search offline. |
-| 5 | **S4** | **Help Center & FAQ (Jorge)** | **Fully offline-readable knowledge base with isolate-based fuzzy search, Firestore `Stream` for live article updates, LRU article cache, and `cached_network_image` for article images.** |
-| 6 | **S4** | **Saved Destinations & Trip Planner (Martín)** | **SQLite-backed favorite destinations with offline-first writes, deferred Firestore sync, isolate-based distance batch, LRU distance cache, and detail screen.** |
-| 7 | **S4** | **Smart Notifications & Inbox (Raúl)** | **Persistent inbox + preferences screen with `Isolate.spawn` categorization, Firestore `Stream` live updates, Hive + SharedPreferences storage, LRU detail cache, and `cached_network_image` avatars.** |
+| 1 | S2 | Trust and Fairness Score Calculation | Computes trust score from cancellations, punctuality, and other ride behavior signals stored in the backend. |
+| 2 | S2 | Register and login | Allows users to register and authenticate in the application. |
+| 3 | S2 | Payment Gateway Integration (Mercado Pago) | Integrates an external payment system to process ride payments securely between users. |
+| 4 | S2 | Role-Based Behavior & Switch | Enables users to switch dynamically between passenger and driver roles, adapting the app behavior accordingly. |
+| 5 | S2 | Origin Autocomplete + Current Location Suggestion | Suggests the user’s current location and helps autocomplete the ride origin when creating or planning a ride. |
+| 6 | S2 | Habit-Based Notifications | Sends notifications based on user behavior patterns and preferred usage times. |
+| 7 | S2 | Intelligent Ride Ranking | Ranks ride search results using contextual relevance and user-related signals to improve decision making. |
+| 8 | S2 | Context-Aware Dark Mode (Time-Based) | Automatically adjusts the app theme based on time-of-day context. |
+| 9 | S3 | Resilient Ride Search Restoration | Restores the last successful ride search with filters and results when connectivity is unavailable. |
+| 10 | S3 | Add Review and Rating | Allows users to rate drivers and leave post-ride feedback after completing a trip. |
+| 11 | S3 | Frequent Destinations | Identifies and displays the user’s most frequent destinations using stored analytics data. |
+| 12 | S3 | External Navigation Integration | Connects the app with external navigation providers such as Google Maps or Waze for route guidance. |
+| 13 | S3 | Institutional Login + Session Persistence | Supports secure institutional authentication with persistent session restoration across app restarts. |
+| 14 | **S4** | **Help Center & FAQ (Jorge)** | **Fully offline-readable knowledge base with isolate-based fuzzy search, Firestore `Stream` for live article updates, LRU article cache, and `cached_network_image` for article images.** |
+| 15 | **S4** | **Saved Destinations & Trip Planner (Martín)** | **SQLite-backed favorite destinations with offline-first writes, deferred Firestore sync, isolate-based distance batch, LRU distance cache, and detail screen.** |
+| 16 | **S4** | **Smart Notifications & Inbox (Raúl)** | **Persistent inbox + preferences screen with `Isolate.spawn` categorization, Firestore `Stream` live updates, Hive + SharedPreferences storage, LRU detail cache, and `cached_network_image` avatars.** |
 
 #### Kotlin
 
