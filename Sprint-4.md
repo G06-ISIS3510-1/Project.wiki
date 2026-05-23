@@ -331,7 +331,7 @@ All Sprint 4 BQs are powered by the same analytics pipeline used in Sprint 2/3 (
 | **BQ-J4** | **What proportion of Help Center sessions resolve without escalating to "contact support"?** | **3** | Jorge | `HelpCenterScreen` footer banner ("This week: 81% solved without support") + Looker tile | `help_events` collection: `help_session_started`, `help_article_viewed`, `help_contact_support_clicked` |
 | BQ-M4 | Which destinations do users most frequently save as favorites? | 4 | Martín | `SavedDestinationsScreen` "Trending on campus" section + Looker tile (bar) | `users/{uid}/saved_destinations` collection group, grouped by normalized address |
 | BQ-R4 | What proportion of in-app notifications are opened by users within 1 hour of delivery, segmented by category and time-of-day? | 3 | Raúl | `NotificationInboxScreen` header strip ("Open-rate this week: 64%") + Looker tile (stacked bar by category × hour-bucket) | `notification_events` collection: `notification_sent` and `notification_opened` events |
-| BQ-K4-1 | **TODO** | TODO | Mauricio | **TODO** | **TODO** |
+| BQ-O4 | Which features are drivers spending more time on?| 3| Mauricio | N/A | Users behavior and clicks |
 | BQ-K4-2 | Which drivers are saved most often as favorites by passengers? | 4 | Samara | FavoriteDriversActivity “Most Favorited Drivers” section + Looker tile (ranking chart by number of favorites) | favorite_driver_events collection grouped by driverId |
 | BQ-K4-3 | **TODO** | TODO | Andrés | **TODO** | **TODO** |
 
@@ -1131,7 +1131,7 @@ Text(
 | **13** | **S4** | **BQ-J4. What proportion of Help Center sessions resolve without escalating to support?** | **3** | **Jorge** |
 | **14** | **S4** | **BQ-M4. Which destinations are most frequently saved as favorites across users?** | **4** | **Martín** |
 | **15** | **S4** | **BQ-R4. What proportion of in-app notifications are opened within 1 h, by category and time-of-day?** | **3** | **Raúl** |
-| **16** | **S4** | **TODO Mauricio** | **TODO** | **Mauricio** |
+| **16** | **S4** | **BQ-O4. Which features are drivers spending more time on? | **4** | **Mauricio** |
 | **17** | **S4** | **BQ-S4. Which drivers are saved most often as favorites by passengers?** | **4** | **Samara** |
 | **18** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
 
