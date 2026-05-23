@@ -995,7 +995,7 @@ The optimization reduced unnecessary object creation during recompositions and s
 <tr>
 <td>
 
-<img width="2255" height="573" alt="Captura de pantalla 2026-05-22 182719" src="https://github.com/user-attachments/assets/618ff512-23f2-4b8a-99fb-fbecc82a1fc7" />
+<img width="100%" alt="Captura de pantalla 2026-05-22 182719" src="https://github.com/user-attachments/assets/618ff512-23f2-4b8a-99fb-fbecc82a1fc7" />
 
 
 <p>
@@ -1016,7 +1016,7 @@ CPU activity reached approximately <b>72%</b> during repeated Home interactions 
 <tr>
 <td>
 
-<img width="2255" height="549" alt="Captura de pantalla 2026-05-22 182755" src="https://github.com/user-attachments/assets/31e16a69-b45c-4b1d-9405-0f87fbc1a2ed" />
+<img width="100%" alt="Captura de pantalla 2026-05-22 182755" src="https://github.com/user-attachments/assets/31e16a69-b45c-4b1d-9405-0f87fbc1a2ed" />
 
 <p>
 <b>System Trace — after optimization.</b>
@@ -1036,7 +1036,7 @@ CPU activity became more stable, with peak utilization reduced to approximately 
 <tr>
 <td>
 
-<img width="2190" height="811" alt="Captura de pantalla 2026-05-22 005411" src="https://github.com/user-attachments/assets/e5928989-b090-4b86-a959-a075381f0bf5" />
+<img width="100%" alt="Captura de pantalla 2026-05-22 005411" src="https://github.com/user-attachments/assets/e5928989-b090-4b86-a959-a075381f0bf5" />
 
 <p>
 <b>Memory allocations — before optimization.</b>
@@ -1056,7 +1056,7 @@ Repeated `Date`, `DateTimePrintContext`, `LocalDateTime`, and `SimpleDateFormat`
 <tr>
 <td>
 
-<img width="2255" height="929" alt="Captura de pantalla 2026-05-22 013709" src="https://github.com/user-attachments/assets/fb3fdd1d-9c28-4742-aad9-dafa242a3ac6" />
+<img width="100%" alt="Captura de pantalla 2026-05-22 013709" src="https://github.com/user-attachments/assets/fb3fdd1d-9c28-4742-aad9-dafa242a3ac6" />
 
 <p>
 <b>Memory allocations — after optimization.</b>
