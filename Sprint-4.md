@@ -1068,7 +1068,13 @@ Date-formatting allocations were almost completely removed from the recompositio
 
 ### Code diff (representative snippet)
 
-#### Before
+**Files modified:**  
+- `app/src/main/java/com/wheels/app/features/home/presentation/ui/HomeScreen.kt`
+- `app/src/main/java/com/wheels/app/features/home/presentation/viewmodel/HomeViewModel.kt`
+
+---
+
+#### Before — `HomeScreen.kt`
 
 The composable formatted the timestamp directly during recomposition:
 
@@ -1083,16 +1089,18 @@ lastUpdatedMillis?.let {
 }
 ```
 
-This also required date-formatting imports in the composable file:
+This required additional imports inside `HomeScreen.kt`:
 
 ```kotlin
 import java.text.DateFormat
 import java.util.Date
 ```
 
-#### After
+---
 
-The composable receives a precomputed label instead of formatting the date itself:
+#### After — `HomeScreen.kt`
+
+`FrequentDestinationsSection` now receives a precomputed label:
 
 ```kotlin
 @Composable
@@ -1103,7 +1111,7 @@ private fun FrequentDestinationsSection(
 ) {
 ```
 
-The UI now only renders the already formatted string:
+The composable now only renders the already formatted string:
 
 ```kotlin
 lastUpdatedLabel?.let {
@@ -1116,7 +1124,11 @@ lastUpdatedLabel?.let {
 }
 ```
 
-The label is computed once in `HomeViewModel` when destination insights are collected:
+---
+
+#### After — `HomeViewModel.kt`
+
+The formatted label is computed once when destination insights are collected:
 
 ```kotlin
 .collect { insights ->
@@ -1137,7 +1149,7 @@ The label is computed once in `HomeViewModel` when destination insights are coll
 }
 ```
 
-Formatting logic was moved to a helper method inside the ViewModel:
+The formatting logic was moved into a helper method inside `HomeViewModel.kt`:
 
 ```kotlin
 private fun formatLastUpdatedLabel(timestampMillis: Long): String {
@@ -1153,22 +1165,9 @@ The UI state now stores the precomputed label:
 
 ```kotlin
 data class HomeUiState(
-    val isLoading: Boolean = false,
-    val userName: String = "User",
-    val welcomeMessage: String = "Welcome back",
-    val currentLocation: CurrentLocationLabel? = null,
-    val locationAwareCard: LocationAwareCardUiModel = LocationAwareCardUiModel(),
-    val quickStats: List<HomeQuickStat> = listOf(
-        HomeQuickStat(label = "Rides", value = "12"),
-        HomeQuickStat(label = "Reliability", value = "98%", accentColor = Color(0xFF10B981)),
-        HomeQuickStat(label = "Rating", value = "5.0")
-    ),
-    val currentRide: HomeRideUiModel? = null,
-    val showQuickPay: Boolean = false,
     val destinationInsights: List<FrequentDestinationUiModel> = emptyList(),
     val trackedDestinationBookings: Int = 0,
-    val destinationInsightsLastUpdatedLabel: String? = null,
-    val updates: List<HomeUpdateUiModel> = listOf()
+    val destinationInsightsLastUpdatedLabel: String? = null
 )
 ```
 
