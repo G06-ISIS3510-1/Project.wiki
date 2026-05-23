@@ -1315,6 +1315,213 @@ data class HomeUiState(
 
 ---
 
+## 5.1 Andrés — `CreateRideViewModel` draft autosave optimization
+
+**Device:** Android physical device, profiled with Android Studio CPU Profiler.  
+**Build:** Debug profiling session.  
+**Profiler:** Android Studio CPU Profiler — System Trace.
+
+### Hypothesis
+
+The `Create Ride` form persisted the local draft almost immediately on every text mutation performed by the user while typing in the form fields.
+
+This behavior generated:
+- repeated Room persistence operations,
+- unnecessary coroutine scheduling,
+- excessive I/O activity on `Dispatchers.IO`,
+- and dense CPU bursts during transient typing interactions.
+
+The problem became visible especially when rapidly editing:
+- origin,
+- destination,
+- and description fields.
+
+Since intermediate typing states do not provide meaningful persistence value, persisting every keystroke created unnecessary computational work.
+
+### Fix
+
+A debounced autosave pipeline was introduced using:
+- `MutableSharedFlow`
+- `debounce()`
+- `distinctUntilChanged()`
+- `collectLatest()`
+
+The optimization groups transient typing events before persisting them to Room.
+
+Main improvements:
+- Draft persistence is no longer triggered on every keystroke.
+- Consecutive transient states are grouped using `debounce`.
+- Redundant persistence operations are prevented using `distinctUntilChanged`.
+- Obsolete intermediate persistence requests are canceled using `collectLatest`.
+
+This preserves the same functional behavior while significantly reducing unnecessary persistence frequency and I/O churn.
+
+### Before / after on the worst-case CPU bursts
+
+| Scenario | CPU Usage — before | CPU Usage — after | Δ |
+| --- | --- | --- | --- |
+| **Origin typing** | **47.7 %** | **26.8 %** | **−43.8 %** |
+| **Destination typing** | **54 %** | **25 %** | **−53.7 %** |
+| **Description typing** | **50.3 %** | **44.6 %** | **−11.3 %** |
+
+The profiler traces showed that before the optimization, the form generated dense CPU bursts associated with repeated Room persistence operations while the user was typing.
+
+After introducing the debounced persistence pipeline:
+- CPU bursts became less frequent,
+- persistence operations were grouped,
+- coroutine and I/O churn decreased,
+- and the typing interaction became computationally lighter.
+
+### Evidence
+
+### Create Ride typing — before optimization
+
+<table>
+<tr>
+<th>Origin field — before</th>
+</tr>
+<tr>
+<td>
+
+
+<img width="642" height="157" alt="PicoOriginAntes" src="https://github.com/user-attachments/assets/0bfa194b-362e-4fc5-859e-5c5ce75316ca" />
+
+
+<p><b>CPU burst during typing.</b> Immediate persistence operations triggered repeatedly while editing the origin field.</p>
+
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>Destination field — before</th>
+</tr>
+<tr>
+<td>
+
+<img width="642" height="157" alt="PicoDestinationAntes" src="https://github.com/user-attachments/assets/a06a92dc-7e14-4bb5-9e47-ad67e3c23486" />
+
+
+<p><b>CPU burst during typing.</b> Repeated persistence activity generated dense CPU spikes while editing the destination field.</p>
+
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>Description field — before</th>
+</tr>
+<tr>
+<td>
+
+
+<img width="642" height="157" alt="PicoDescriptionAntes" src="https://github.com/user-attachments/assets/2bc122a3-3cc2-44a2-95fa-9448290b9125" />
+
+
+<p><b>CPU burst during typing.</b> Continuous draft persistence generated repeated coroutine and Room activity during text input.</p>
+
+</td>
+</tr>
+</table>
+
+---
+
+### Create Ride typing — after optimization
+
+<table>
+<tr>
+<th>Origin field — after</th>
+</tr>
+<tr>
+<td>
+
+<img width="642" height="157" alt="PicoOriginDespues" src="https://github.com/user-attachments/assets/1ad8b78e-22e3-4136-a193-5b5057893fb1" />
+
+
+<p><b>Reduced persistence frequency.</b> Debounced autosave grouped transient typing events before persistence.</p>
+
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>Destination field — after</th>
+</tr>
+<tr>
+<td>
+
+<img width="642" height="157" alt="PicoDestinationDespues" src="https://github.com/user-attachments/assets/e0350534-a5fc-470a-b771-2bcd306a3075" />
+
+
+<p><b>Lower CPU activity.</b> Persistence work became less frequent after introducing the debounced autosave pipeline.</p>
+
+</td>
+</tr>
+</table>
+
+<br/>
+
+<table>
+<tr>
+<th>Description field — after</th>
+</tr>
+<tr>
+<td>
+
+<img width="642" height="157" alt="PicoDescriptionDespues" src="https://github.com/user-attachments/assets/533b2ba0-d28a-4d7c-88ec-81341656ce02" />
+
+
+<p><b>Grouped persistence operations.</b> The optimization reduced unnecessary Room writes during typing interactions.</p>
+
+</td>
+</tr>
+</table>
+
+---
+
+### Code diff (representative snippet)
+
+```kotlin
+private val createRideDraftPersistenceRequests =
+    MutableSharedFlow<CreateRideDraftPersistenceRequest>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+
+private fun observeCreateRideDraftPersistence() {
+    viewModelScope.launch {
+        createRideDraftPersistenceRequests
+            .debounce(CREATE_RIDE_DRAFT_AUTOSAVE_DEBOUNCE_MS)
+            .distinctUntilChanged()
+            .collectLatest { request ->
+                val draft = request.draft
+                if (draft == null || draft.isEmpty) {
+                    rideRepository.clearCreateRideDraft(request.driverId)
+                } else {
+                    rideRepository.saveCreateRideDraft(draft)
+                }
+            }
+    }
+}
+
+### Why this works
+- debounce() groups high-frequency transient typing events before persisting them, avoiding unnecessary writes for intermediate states that immediately become obsolete.
+- distinctUntilChanged() prevents redundant persistence operations when the draft content has not meaningfully changed.
+- collectLatest() cancels outdated persistence requests whenever newer typing input arrives, ensuring that only the latest stable draft state is persisted.
+- The optimization reduces unnecessary work on Dispatchers.IO, minimizing Room persistence churn and coroutine scheduling overhead.
+- The functional behavior remains identical: the draft is still persisted automatically, but persistence is now computationally efficient instead of occurring on nearly every keystroke.
+
+---
+
 ## 6. Consolidated list of functionalities and design details (S2 + S3 + S4)
 
 ### 6.1 Consolidated list of features
