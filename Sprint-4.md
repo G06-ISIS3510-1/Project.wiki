@@ -1073,29 +1073,102 @@ Date-formatting allocations were almost completely removed from the recompositio
 The composable formatted the timestamp directly during recomposition:
 
 ```kotlin
-Text(
-    text = DateFormat
-        .getDateTimeInstance()
-        .format(Date(timestamp))
-)
+lastUpdatedMillis?.let {
+    Spacer(modifier = Modifier.height(4.dp))
+    Text(
+        text = "Last updated: ${DateFormat.getDateTimeInstance().format(Date(it))}",
+        style = MaterialTheme.typography.bodySmall,
+        color = TextSecondary
+    )
+}
+```
+
+This also required date-formatting imports in the composable file:
+
+```kotlin
+import java.text.DateFormat
+import java.util.Date
 ```
 
 #### After
 
-The timestamp is formatted once in `HomeViewModel` and exposed as a precomputed label:
+The composable receives a precomputed label instead of formatting the date itself:
 
 ```kotlin
-val destinationInsightsLastUpdatedLabel =
-    DateFormat
-        .getDateTimeInstance()
-        .format(Date(timestamp))
+@Composable
+private fun FrequentDestinationsSection(
+    destinations: List<FrequentDestinationUiModel>,
+    trackedBookings: Int,
+    lastUpdatedLabel: String?
+) {
 ```
 
-The composable now only renders the precomputed string:
+The UI now only renders the already formatted string:
 
 ```kotlin
-Text(
-    text = destinationInsightsLastUpdatedLabel
+lastUpdatedLabel?.let {
+    Spacer(modifier = Modifier.height(4.dp))
+    Text(
+        text = it,
+        style = MaterialTheme.typography.bodySmall,
+        color = TextSecondary
+    )
+}
+```
+
+The label is computed once in `HomeViewModel` when destination insights are collected:
+
+```kotlin
+.collect { insights ->
+    val lastUpdatedLabel =
+        insights?.lastUpdatedMillis?.let(::formatLastUpdatedLabel)
+
+    _uiState.value = _uiState.value.copy(
+        destinationInsights = insights?.topDestinations.orEmpty().map {
+            FrequentDestinationUiModel(
+                destinationName = it.destinationName,
+                bookingCount = it.bookingCount,
+                rank = it.rank
+            )
+        },
+        trackedDestinationBookings = insights?.totalBookingTracked ?: 0,
+        destinationInsightsLastUpdatedLabel = lastUpdatedLabel
+    )
+}
+```
+
+Formatting logic was moved to a helper method inside the ViewModel:
+
+```kotlin
+private fun formatLastUpdatedLabel(timestampMillis: Long): String {
+    return "Last updated: ${
+        DateFormat
+            .getDateTimeInstance()
+            .format(Date(timestampMillis))
+    }"
+}
+```
+
+The UI state now stores the precomputed label:
+
+```kotlin
+data class HomeUiState(
+    val isLoading: Boolean = false,
+    val userName: String = "User",
+    val welcomeMessage: String = "Welcome back",
+    val currentLocation: CurrentLocationLabel? = null,
+    val locationAwareCard: LocationAwareCardUiModel = LocationAwareCardUiModel(),
+    val quickStats: List<HomeQuickStat> = listOf(
+        HomeQuickStat(label = "Rides", value = "12"),
+        HomeQuickStat(label = "Reliability", value = "98%", accentColor = Color(0xFF10B981)),
+        HomeQuickStat(label = "Rating", value = "5.0")
+    ),
+    val currentRide: HomeRideUiModel? = null,
+    val showQuickPay: Boolean = false,
+    val destinationInsights: List<FrequentDestinationUiModel> = emptyList(),
+    val trackedDestinationBookings: Int = 0,
+    val destinationInsightsLastUpdatedLabel: String? = null,
+    val updates: List<HomeUpdateUiModel> = listOf()
 )
 ```
 
