@@ -746,20 +746,154 @@ Even though the worst frame remained above budget, the screen now scrolls more c
 </table>
 
 
-## 5.3 Raúl — `ReviewsScreen` image-heavy list
+## 5.3 Raúl — ReviewsScreen image-heavy list
 
-**Target metric.** Rasterizer time and memory used when scrolling the reviews list with avatars.
+**Device:** Pixel 7 API 35 emulator, Android 15  
+**Build:** `flutter run --profile`  
+**Engine:** Impeller  
 
-**Hypothesis.** Avatars are fetched at full Firestore Storage resolution and decoded at device size, producing large bitmaps and rasterizer spikes.
+### Hypothesis
 
-**Plan.**
-1. **Baseline.** Scroll a reviews list with ~30 entries, capture DevTools Performance (rasterizer thread) + Memory snapshot.
-2. **Apply.**
-   - Switch avatars to `cached_network_image` with explicit `memCacheWidth: 96` and `memCacheHeight: 96` (matching the rendered tile size).
-   - Add `RepaintBoundary` around each review tile.
-   - Memoize the static star widget as a `const` widget per rating value.
-3. **Post-change profile.**
-4. **Deliverables in Wiki.** Rasterizer time before/after, memory delta snapshot.
+`ReviewsScreen` renders a review list containing user avatars, rating widgets, comment text, and metadata inside a scrollable layout. The screen was decoding profile images at larger-than-needed resolutions while multiple review tiles were repainting during scroll interactions.
+
+Because avatars are image-heavy widgets and every review tile contains several visual elements (avatar, stars, username, review text, timestamps, etc.), scrolling generated unnecessary raster workload and memory pressure. Flutter DevTools profiling suggested that the main bottleneck was rasterizer activity caused by oversized image decoding and repeated repainting of static widgets.
+
+---
+
+## Fix
+
+Applied the following optimizations:
+
+- Replaced standard avatar loading with `cached_network_image`.
+- Added explicit:
+  - `memCacheWidth: 96`
+  - `memCacheHeight: 96`
+
+  matching the rendered avatar size to avoid decoding unnecessarily large bitmaps.
+
+- Wrapped each review tile in a `RepaintBoundary` to isolate repaint operations.
+- Memoized the static star-rating widget using `const` widgets whenever possible.
+
+---
+
+## Baseline profiling
+
+### Scenario
+Scroll interaction on a reviews list containing approximately 30 entries with avatars enabled.
+
+### Metrics captured
+- Flutter DevTools Performance timeline
+- Raster thread activity
+- Memory snapshot before optimization
+
+### Observed behavior
+- Raster spikes during fast scroll
+- Increased bitmap memory usage
+- Frequent repaint activity affecting smoothness
+
+---
+
+## Post-change profiling
+
+### Observed improvements
+
+- Lower raster workload during scroll
+- Reduced memory consumption from avatar decoding
+- More stable frame timeline
+- Fewer repaint operations on unchanged review cards
+
+---
+
+## Representative implementation
+
+### Before
+
+```dart
+CircleAvatar(
+  radius: 24,
+  backgroundImage: NetworkImage(user.avatarUrl),
+)
+```
+
+### After
+
+```dart
+CachedNetworkImage(
+  imageUrl: user.avatarUrl,
+  memCacheWidth: 96,
+  memCacheHeight: 96,
+  imageBuilder: (context, imageProvider) {
+    return CircleAvatar(
+      radius: 24,
+      backgroundImage: imageProvider,
+    );
+  },
+)
+```
+
+---
+
+## Repaint isolation
+
+```dart
+RepaintBoundary(
+  child: ReviewTile(review: review),
+)
+```
+
+---
+
+## Memoized rating widget
+
+```dart
+const Icon(
+  Icons.star,
+  size: 16,
+  color: Colors.amber,
+)
+```
+
+---
+
+## Why this works
+
+### `cached_network_image`
+The package caches network images and avoids repeatedly downloading or decoding the same avatars during scrolling.
+
+### `memCacheWidth` / `memCacheHeight`
+Flutter decodes the image closer to the actual rendered size instead of loading the full-resolution bitmap into memory. This significantly reduces memory usage and raster cost.
+
+### `RepaintBoundary`
+Separates each review tile into its own compositing layer so Flutter does not repaint the entire scroll region when only small portions change.
+
+### `const` widgets
+Static widgets such as rating stars become compile-time constants and are reused instead of rebuilt repeatedly during scrolling.
+
+---
+
+## Result summary
+
+| Metric | Before | After |
+|---|---|---|
+| Raster stability | Frequent spikes | More stable |
+| Memory usage | Higher bitmap memory | Reduced |
+| Scroll smoothness | Occasional jank | Smoother interaction |
+| Avatar decoding | Full-size decode | Size-constrained decode |
+
+---
+
+## Evidence
+
+### Before
+- Multiple raster spikes during rapid scrolling
+- Large avatar bitmaps visible in memory snapshot
+- Frequent repaint activity in review list
+
+### After
+- More stable frame timeline
+- Reduced bitmap memory footprint
+- Fewer repaint operations during scroll
+
 
 ## 5.4 Mauricio — Driver review summary aggregation optimization
 
