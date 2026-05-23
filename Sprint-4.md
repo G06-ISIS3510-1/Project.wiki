@@ -34,13 +34,14 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 | Samara Martínez | Kotlin | Favorite Drivers for Passengers | `FavoriteDriversActivity`, `FavoriteDriverDetailActivity` | BQ-K4-2 (Type 4) — Which drivers are saved most often as favorites by passengers? | `RidesNearMeActivity` nearby rides list rendering optimization |
 | Andrés Neira | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
 
-**Coverage matrix per Flutter feature.** Each row below collects ≥1 strategy in every column:
+**Coverage matrix per feature.** Each row below collects ≥1 strategy in every column:
 
 | Member / Feature | Multi-threading | Local Storage | Caching | EvC |
 | --- | --- | --- | --- | --- |
 | **Jorge — Help Center & FAQ** | `Isolate.spawn` for fuzzy search index + `Stream` for live FAQ updates + `Future.wait` + `async/await` | Hive (articles + bookmarks) + SharedPreferences (last query) | `MemoryLruCache<String, HelpArticle>` cap = 30 + `cached_network_image` for article images | Full offline browse once seeded, queued feedback + bookmarks reconciled on reconnect |
 | **Martín — Saved Destinations** | `Isolate.spawn` for haversine distance batch + `Stream` from sqflite watch + `Future.wait` + `compute()` for JSON batches | SQLite (`saved_destinations`) + SharedPreferences (last quick-pick) | `LinkedHashMap<String, double>` cap = 64 LRU for distances + `cached_network_image` for thumbnails | Offline-first writes (`pending_sync=1`), `SavedDestinationsSyncWorker` flushes on reconnect |
 | **Raúl — Smart Notifications** | Firestore `Stream` + `Isolate.spawn` for categorization + `Future.wait` + `async/await` | Hive (`notifications_inbox_box_v1`) + SharedPreferences (preferences/quiet hours) | `MemoryLruCache<String, NotificationDetail>` cap = 50 + `cached_network_image` for avatars | Offline browse from Hive, queued mark-read/archive, reconcile on reconnect |
+| **Mauricio — Notification Center & Management** | Kotlin Coroutines + `StateFlow` for reactive inbox updates + background synchronization with `WorkManager` | Room persistence for inbox state, dismissed notifications, and read status + Proto DataStore for notification settings | Repository-level notification snapshot caching + bitmap caching for notification thumbnails | Offline-first inbox access, queued delete/read operations, automatic sync reconciliation when connectivity is restored |
 | Samara — Favorite Drivers for Passengers | Kotlin Coroutines with Dispatchers.IO + Dispatchers.Main for favorite-driver loading and synchronization | Room (favorite_drivers) + SharedPreferences | LruCache<String, FavoriteDriver> cap = 30 + Glide image cache for driver avatars | Offline-first writes (pending_sync=1), FavoriteDriverSyncWorker flushes pending favorite actions on reconnect |
 
 ---
