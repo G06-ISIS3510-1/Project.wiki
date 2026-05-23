@@ -968,7 +968,7 @@ This removes repeated date-formatting work from the composable recomposition pat
 
 | Scenario | Duration | Profiler | Interaction |
 | --- | --- | --- | --- |
-| Open Home → scroll Frequent Destinations → return to Home repeatedly | 6-7 seconds | Android Studio `System Trace` + `Java/Kotlin Allocations` | Continuous recomposition and navigation |
+| Open Home → scroll Frequent Destinations → return to Home repeatedly | 30 seconds | Android Studio `System Trace` + `Java/Kotlin Allocations` | Continuous recomposition and navigation |
 
 ### Before / after profiling summary
 
@@ -1167,7 +1167,7 @@ Text(
 | **13** | **S4** | **BQ-J4. What proportion of Help Center sessions resolve without escalating to support?** | **3** | **Jorge** |
 | **14** | **S4** | **BQ-M4. Which destinations are most frequently saved as favorites across users?** | **4** | **Martín** |
 | **15** | **S4** | **BQ-R4. What proportion of in-app notifications are opened within 1 h, by category and time-of-day?** | **3** | **Raúl** |
-| **16** | **S4** | **BQ-O4. Which features are drivers spending more time on? | **4** | **Mauricio** |
+| **16** | **S4** | **BQ-O4. Which features are drivers spending more time on?** | **4** | **Mauricio** |
 | **17** | **S4** | **BQ-S4. Which drivers are saved most often as favorites by passengers?** | **4** | **Samara** |
 | **18** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
 
