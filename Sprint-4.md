@@ -348,8 +348,8 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 | V-S4-4 | Flutter | `SavedDestinationDetailScreen` | Martín |
 | V-S4-5 | Flutter | `NotificationInboxScreen` | Raúl |
 | V-S4-6 | Flutter | `NotificationPreferencesScreen` | Raúl |
-| V-S4-7 | Kotlin | **TODO** | Mauricio |
-| V-S4-8 | Kotlin | **TODO** | Mauricio (or Mauricio's second view) |
+| V-S4-7 | Kotlin | `NotificationInboxScreen` | Mauricio |
+| V-S4-8 | Kotlin | `NotificationPreferencesScreen` | Mauricio |
 | V-S4-9 | Kotlin | `FavoriteDriversActivity`| Samara |
 | V-S4-10 | Kotlin | `FavoriteDriverDetailActivity` | Samara (or her second view) |
 | V-S4-11 | Kotlin | **TODO** | Andrés |
