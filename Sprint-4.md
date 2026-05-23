@@ -1400,7 +1400,7 @@ data class HomeUiState(
 
 ## 5.6 Andrés — `CreateRideViewModel` draft autosave optimization
 
-**Device:** Android physical device, profiled with Android Studio CPU Profiler.  
+**Device:** Samsung Galaxy S20 FE, Android 13, 120 Hz display (frame budget = 8.33 ms). **Build:** `flutter run --profile`. **Engine:** Impeller. 
 **Build:** Debug profiling session.  
 **Profiler:** Android Studio CPU Profiler — System Trace.
 
