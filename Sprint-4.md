@@ -32,7 +32,7 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 | Raúl Insuasty | Flutter | **Smart Notifications & Inbox** | `NotificationInboxScreen`, `NotificationPreferencesScreen` | BQ-R4 (Type 3) — Notification open-rate within 1 h by category | `ReviewsScreen` image-heavy lists |
 | Mauricio Urrego | Kotlin | **Persistent Notification Center & Management** | `NotificationsInboxScreen`, `NotificationDetailScreen` | BQ-O2 (Type 3) — Which features are drivers spending more time on? | Driver reviews aggregation optimization in `RideReviewModels.kt` |
 | Samara Martínez | Kotlin | Favorite Drivers for Passengers | `FavoriteDriversActivity`, `FavoriteDriverDetailActivity` | BQ-K4-2 (Type 4) — Which drivers are saved most often as favorites by passengers? | `RidesNearMeActivity` nearby rides list rendering optimization |
-| Andrés Neira | Kotlin | **TODO** | **TODO ×2** | **TODO** | **TODO** |
+| Andrés Neira | Kotlin | **Offline Ride Continuity & Draft Synchronization** | `CreateRideDraftsScreen`, `PendingRideSyncScreen` | BQ-K4-3 (Type 3) — What percentage of Create Ride drafts are eventually published successfully after being created offline? | `CreateRideScreen` draft autosave persistence optimization |
 
 **Coverage matrix per feature.** Each row below collects ≥1 strategy in every column:
 
@@ -43,7 +43,7 @@ Each Flutter member ships **one Sprint 4 feature** that covers **all four strate
 | **Raúl — Smart Notifications** | Firestore `Stream` + `Isolate.spawn` for categorization + `Future.wait` + `async/await` | Hive (`notifications_inbox_box_v1`) + SharedPreferences (preferences/quiet hours) | `MemoryLruCache<String, NotificationDetail>` cap = 50 + `cached_network_image` for avatars | Offline browse from Hive, queued mark-read/archive, reconcile on reconnect |
 | **Mauricio — Notification Center & Management** | Kotlin Coroutines + `StateFlow` for reactive inbox updates + background synchronization with `WorkManager` | Room persistence for inbox state, dismissed notifications, and read status + DataStore for notification settings | Repository-level notification snapshot caching + bitmap caching for notification thumbnails | Offline-first inbox access, queued delete/read operations, automatic sync reconciliation when connectivity is restored |
 | Samara — Favorite Drivers for Passengers | Kotlin Coroutines with Dispatchers.IO + Dispatchers.Main for favorite-driver loading and synchronization | Room (favorite_drivers) + SharedPreferences | LruCache<String, FavoriteDriver> cap = 30 + Glide image cache for driver avatars | Offline-first writes (pending_sync=1), FavoriteDriverSyncWorker flushes pending favorite actions on reconnect |
-
+| **Andrés — Offline Ride Continuity & Draft Synchronization** | Kotlin Coroutines + `Flow`/`StateFlow` for draft autosave and pending sync observation + `Dispatchers.IO` for Room/Firebase work | Room (`create_ride_drafts`, `pending_ride_publishes`, `pending_ride_actions`) + DataStore for restored auth/session continuity | `LruCache<String, CachedDriverRides>` cap = 16 for driver rides fallback + available ride cache refined as query/snapshot fallback | Offline-first Create Ride drafts, deferred publish queue, queued start/end/cancel/delete ride actions, and automatic reconciliation when connectivity returns |
 ---
 
 ## 1. Value Proposition (max 10 pts)
@@ -336,6 +336,89 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 * `NotificationSyncWorker` retries queued operations automatically once connectivity is restored using `WorkManager` retry policies.
 * When the device reconnects, remote notification state is reconciled with local Room state to prevent duplicate or inconsistent inbox entries.
 
+#### Feature A-S4-3 — Offline Ride Continuity & Draft Synchronization (Andrés)
+
+**New views (×2).**
+
+* `CreateRideDraftsScreen` — displays locally persisted Create Ride drafts, synchronization status (`Pending`, `Synced`, `Failed`), retry actions, and quick draft restoration into the Create Ride flow.
+* `PendingRideSyncScreen` — displays pending ride operations waiting for synchronization (`publish`, `cancel`, `start`, `complete`, `delete`) with retry metadata, timestamps, connectivity indicators, and synchronization history.
+
+**What it does and why it is new.** Previous sprints introduced Create Ride, Active Ride Management, trust score synchronization, and passenger ride flows, but all of them still depended heavily on stable connectivity. Sprint 4 introduces resilient offline ride continuity through deferred synchronization, local persistence, cache fallback, and background reconciliation. Drivers can now continue interacting with critical ride flows even under unstable connectivity conditions without losing operational state. The feature also supports BQ-A4 by tracking how often drivers use the “Use current location” functionality when creating rides.
+
+##### Multi-threading strategy
+
+* **Kotlin Coroutines + `Flow` / `StateFlow`** propagate draft updates, pending synchronization queues, and connectivity-aware repository state reactively across the ViewModel and Compose layers.
+* **`Dispatchers.IO`** executes Room operations, Firebase synchronization, draft persistence, and cache updates asynchronously to avoid blocking the main thread.
+* **Debounced persistence pipelines** implemented with `MutableSharedFlow`, `debounce()`, `distinctUntilChanged()`, and `collectLatest()` reduce unnecessary Room writes during transient typing interactions in Create Ride.
+* **Background synchronization workers** process pending ride actions independently from the UI lifecycle and retry failed synchronization tasks when connectivity returns.
+
+##### Local storage strategy
+
+* **Room database `create_ride_drafts`** stores locally persisted Create Ride drafts including:
+  * `driverId`
+  * `origin`
+  * `destination`
+  * `description`
+  * `availableSeats`
+  * `departureAt`
+  * `usedCurrentLocationOrigin`
+  * `usedCurrentLocationDestination`
+  * `updatedAtMillis`
+* **Room database `pending_ride_publishes`** stores deferred ride publication operations with:
+  * synchronization status,
+  * retry counters,
+  * error metadata,
+  * timestamps.
+* **Room database `pending_ride_actions`** stores offline operational actions including:
+  * `START`
+  * `COMPLETE`
+  * `CANCEL`
+  * `DELETE`
+* **DataStore** stores lightweight session continuity metadata and active role restoration state to preserve protected navigation continuity while offline.
+
+##### Caching strategy
+
+* **`LruCache<String, CachedDriverRides>`** with `capacity = 16` stores recently accessed driver rides in memory to reduce repeated Firestore queries and improve offline fallback behavior.
+* **Available rides in-memory cache** stores recently observed passenger ride snapshots to provide connectivity-aware fallback during temporary disconnections.
+* Cache entries use timestamp-based invalidation and are refreshed automatically after successful Firestore synchronization.
+* The caching strategy follows the **temporal locality principle**, prioritizing recently accessed ride data while automatically evicting colder entries when memory limits are reached.
+
+##### Eventual connectivity strategy
+
+* Create Ride drafts are persisted locally immediately and survive:
+  * process death,
+  * app restart,
+  * temporary offline states.
+* Ride publish operations performed without connectivity are inserted into `pending_ride_publishes` and marked as `PENDING`.
+* Active ride operations (`cancel`, `start`, `complete`, `delete`) are applied optimistically in the UI and stored locally inside `pending_ride_actions`.
+* Synchronization workers automatically retry pending operations once connectivity returns.
+* Firestore and Cloud Functions remain the authoritative backend source of truth:
+  * trust score updates,
+  * cancellation analytics,
+  * and synchronization reconciliation occur only after backend confirmation.
+* Conflict resolution prioritizes the latest synchronized operation timestamp.
+
+##### Files to create
+
+* `CreateRideDraft.kt`
+* `CreateRideDraftEntity.kt`
+* `PendingRidePublish.kt`
+* `PendingRidePublishEntity.kt`
+* `PendingRideAction.kt`
+* `PendingRideActionEntity.kt`
+* `RideOfflineDao.kt`
+* `RideOfflineDatabase.kt`
+* `RideOfflineRepository.kt`
+* `RideOfflineRepositoryImpl.kt`
+* `AvailableRidesLocalCache.kt`
+* `DriverRidesLocalCache.kt`
+* `AuthSessionLocalStore.kt`
+* `RidePublishSyncWorker.kt`
+* `RideActionSyncWorker.kt`
+* `CreateRideDraftsViewModel.kt`
+* `PendingRideSyncViewModel.kt`
+* `CreateRideDraftsScreen.kt`
+* `PendingRideSyncScreen.kt`
 ---
 
 ## 3. Sprint 4 — New Views (max 15 pts)
@@ -352,8 +435,8 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 | V-S4-8 | Kotlin | `NotificationPreferencesScreen` | Mauricio |
 | V-S4-9 | Kotlin | `FavoriteDriversActivity`| Samara |
 | V-S4-10 | Kotlin | `FavoriteDriverDetailActivity` | Samara (or her second view) |
-| V-S4-11 | Kotlin | **TODO** | Andrés |
-| V-S4-12 | Kotlin | **TODO** | Andrés (or his second view) |
+| V-S4-11 | Kotlin | `CreateRideDraftsScreen` | Andrés |
+| V-S4-12 | Kotlin | `PendingRideSyncScreen` | Andrés |
 
 > Spec requires `views_in_platform_a + views_in_platform_b = X` where X ≥ 6. We are overdelivering on the Flutter side (6 views from 3 members) to maximize the BQ/feature points.
 
@@ -370,9 +453,9 @@ All Sprint 4 BQs are powered by the same analytics pipeline used in Sprint 2/3 (
 | BQ-R4 | What proportion of in-app notifications are opened by users within 1 hour of delivery, segmented by category and time-of-day? | 3 | Raúl | `NotificationInboxScreen` header strip ("Open-rate this week: 64%") + Looker tile (stacked bar by category × hour-bucket) | `notification_events` collection: `notification_sent` and `notification_opened` events |
 | BQ-O4 | Which features are drivers spending more time on?| 3| Mauricio | N/A | Users behavior and clicks |
 | BQ-K4-2 | Which drivers are saved most often as favorites by passengers? | 4 | Samara | FavoriteDriversActivity “Most Favorited Drivers” section + Looker tile (ranking chart by number of favorites) | favorite_driver_events collection grouped by driverId |
-| BQ-K4-3 | **TODO** | TODO | Andrés | **TODO** | **TODO** |
+| BQ-K4-3 | What percentage of Create Ride drafts are eventually published successfully after being created offline? | 3 | Andrés | `PendingRideSyncScreen` synchronization summary card + Looker tile (published vs failed vs pending drafts) | `pending_ride_publish_events` collection: `draftCreated`, `publishRetried`, `publishSucceeded`, `publishFailed`, `syncedAt` |
 
-**Why BQ-J4 is Type 3.** Type 3 questions in our wiki are explicitly engagement/proportion/time-window metrics (e.g., S2-Q10: "What percentage of users rate after a ride?", S3-Andrés: "How long does a ride stay open before being completed/cancelled?"). BQ-J4 is a clean proportion (`1 − contact_support_clicks / help_sessions_started`) with a clear weekly aggregation; it does not require any predictive or behavioral-pattern modeling, which makes it straightforward to explain during Viva-Voce.
+**Why BQ-J4 is Type 3.** Type 3 questions in our wiki are explicitly engagement/proportion/time-window metrics (e.g., S2-Q10: "What percentage of users rate after a ride?", S3-Andrés: "How long does a ride stay open before being completed/cancelled?"). BQ-J4 is a clean proportion (`1 − contact_support_clicks / help_sessions_started`) with a clear weekly aggregation.
 
 **No overlap with prior sprints.**
 - Sprint 2 BQs: new users/week (Jorge), peak usage time (Martín), cancellation rate (Andrés), rating adoption (Mauricio), top drivers (Raúl), frequent destinations of a single user (Samara).
@@ -1315,7 +1398,7 @@ data class HomeUiState(
 
 ---
 
-## 5.1 Andrés — `CreateRideViewModel` draft autosave optimization
+## 5.6 Andrés — `CreateRideViewModel` draft autosave optimization
 
 **Device:** Android physical device, profiled with Android Studio CPU Profiler.  
 **Build:** Debug profiling session.  
@@ -1567,7 +1650,7 @@ private fun observeCreateRideDraftPersistence() {
 | 13 | S3 | Ride Search and Booking | Passenger searches and books rides. |
 | 14 | S4 | Notification Center & Management | Persistent in-app notification inbox with offline synchronization, deletion management, and notification detail views. |
 | 15 | S4 | Favorite Drivers for Passengers| Allows passengers to save trusted drivers as favorites |
-| 16 | **S4** | **TODO (Andrés)** | **TODO** |
+| 16 | **S4** | **Offline Ride Continuity & Draft Synchronization** | **Introduces resilient offline ride flows through Room-backed Create Ride drafts, deferred synchronization queues, LruCache-based ride fallback, DataStore session continuity, debounced autosave persistence, and automatic reconciliation of pending ride actions when connectivity returns.** |
 
 ---
 
@@ -1586,13 +1669,13 @@ private fun observeCreateRideDraftPersistence() {
 | 9 | S3 | How are rides distributed along the day? | 4 | Raúl |
 | 10 | S3 | How many rides are performed per day? | 1 | Jorge |
 | 11 | S3 | How often do passengers use "Rides Near Me" weekly? | 3 | Samara |
-| 12 | S3 | How long does a ride stay open before completion/cancellation? | 3 | Andrés |
+| **12** | **S3** | **How often do drivers use the “Use current location” feature when creating a ride?** | **3** | **Andrés** |
 | **13** | **S4** | **BQ-J4. What proportion of Help Center sessions resolve without escalating to support?** | **3** | **Jorge** |
 | **14** | **S4** | **BQ-M4. Which destinations are most frequently saved as favorites across users?** | **4** | **Martín** |
 | **15** | **S4** | **BQ-R4. What proportion of in-app notifications are opened within 1 h, by category and time-of-day?** | **3** | **Raúl** |
 | **16** | **S4** | **BQ-O4. Which features are drivers spending more time on?** | **4** | **Mauricio** |
 | **17** | **S4** | **BQ-S4. Which drivers are saved most often as favorites by passengers?** | **4** | **Samara** |
-| **18** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
+| **18** | **S4** | **BQ-A4. What percentage of Create Ride drafts are eventually published successfully after being created offline?** | **3** | **Andrés** |
 
 ---
 
@@ -1610,7 +1693,7 @@ All Sprint 4 features add their own EvC strategy. You can check the full Sprint 
 | **27** | **S4** | **No connectivity on Notification Preferences** | **Reads from SharedPreferences (always local); writes update SharedPreferences immediately and are queued for Firestore mirror sync.** | **Raúl** |
 | **28** | **S4** | **No connectivity on Notification Center** | **Offline inbox browsing from Room persistence; delete/read operations queued locally and synchronized by `NotificationSyncWorker` when connectivity is restored.** | **Mauricio** |
 | **29** | **S4** | **No connectivity while saving favorite drivers** | **Offline-first with deferred synchronization: favorite driver actions are stored locally in Room and synchronized automatically when connectivity returns.** | Samara |
-| **30** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
+| **30** | **S4** | **No connectivity during Create Ride draft publishing and ride management actions** | **Offline-first Create Ride persistence with deferred synchronization: drafts are stored locally in Room, ride publish operations are queued in `pending_ride_publishes`, and operational actions (`start`, `complete`, `cancel`, `delete`) are stored in `pending_ride_actions`. The UI applies optimistic updates immediately while `RidePublishSyncWorker` and `RideActionSyncWorker` automatically retry synchronization when connectivity returns.** | **Andrés** |
 
 ---
 
@@ -1630,7 +1713,7 @@ You can check the full Sprint 3 local storage strategies list [here](https://git
 | **19** | **S4** | **Flutter** | **Notification pending actions queue (mark-read / archive / snooze)** | **Hive list (`pending_notification_actions`)** | **Raúl** |
 | **20** | **S4** | **Kotlin** | **Persistent notification inbox storage** | **Room (`notifications_table`) + DataStore (`notification_preferences.pb`)** | **Mauricio** |
 | **21** | **S4** | **Kotlin** | **Favorite drivers persistence** | **Room (favorite_drivers) + SharedPreferences** | Samara |
-| **22** | **S4** | **Kotlin** | **TODO** | **TODO** | **Andrés** |
+| **22** | **S4** | **Kotlin** | **Offline ride drafts and deferred synchronization queues** | **Room (`create_ride_drafts`, `pending_ride_publishes`, `pending_ride_actions`) + DataStore (`auth_session.preferences_pb`)** | **Andrés** |
 
 ---
 
@@ -1652,7 +1735,8 @@ You can check the full Sprint 3 Multi-threading strategies list [here](https://g
 | **18** | **S4** | **Kotlin** | **Notification Center: Kotlin Coroutines + `StateFlow` + `WorkManager` for reactive inbox synchronization and deferred background operations** | **Mauricio** |
 | **19** | **S4** | **Kotlin** | **Favorite drivers async loading using Kotlin Coroutines with `Dispatchers.IO` to read Room data and `Dispatchers.Main` to update the UI without blocking the main thread** | **Samara** |
 | **20** | **S4** | **Kotlin** | **Favorite drivers deferred synchronization using Kotlin Coroutines with `Dispatchers.IO` to upload pending favorite-driver actions to Firestore when connectivity returns** | **Samara** |
-| **20** | **S4** | **Kotlin** | **TODO** | **Andrés** |
+| **21** | **S4** | **Kotlin** | **Offline Ride Continuity: Kotlin Coroutines + `Flow` / `StateFlow` + `Dispatchers.IO` for reactive draft autosave, Room persistence, and connectivity-aware synchronization of pending ride operations** | **Andrés** |
+| **22** | **S4** | **Kotlin** | **Create Ride autosave optimization: `MutableSharedFlow` + `debounce()` + `distinctUntilChanged()` + `collectLatest()` to reduce unnecessary Room writes and coroutine/I/O churn during typing interactions** | **Andrés** |
 
 ---
 
@@ -1671,7 +1755,7 @@ You can check the full Sprint 3 Caching strategies list [here](https://github.co
 | **13** | **S4** | **Flutter** | **Notification avatar image cache** | **`cached_network_image` with `memCacheWidth/Height` matched to render size** | **Raúl** |
 | **14** | **S4** | **Kotlin** | **Notification inbox snapshot cache** | **Repository in-memory cache + disk image caching for notification media** | **Mauricio** |
 | **15** | **S4** | **Kotlin** | **Favorite drivers cache** | **`LruCache<String, FavoriteDriver>` capacity 30 with LRU eviction and Glide image cache for driver avatars** | **Samara** |
-| **16** | **S4** | **Kotlin** | **TODO** | **TODO** | **Andrés** |
+| **16** | **S4** | **Kotlin** | **Driver rides and available rides connectivity-aware cache** | **`LruCache<String, CachedDriverRides>` capacity 16 for driver rides + in-memory available rides snapshot cache with timestamp invalidation and cache fallback under unstable connectivity** | **Andrés** |
 
 ---
 
@@ -1697,4 +1781,4 @@ You can check the full Sprint 3 Caching strategies list [here](https://github.co
 | Raúl Insuasty | • Implemented **Smart Notifications & Inbox** feature with `Isolate.spawn` categorization, Firestore `Stream` live updates, Hive history + SharedPreferences preferences, LRU detail cache (cap = 50), and `cached_network_image` avatars.<br>• Implemented BQ-R4 (Type 3 — notification open-rate within 1 h by category and time-of-day) end-to-end through the analytics pipeline.<br>• Delivered two new views: `NotificationInboxScreen`, `NotificationPreferencesScreen`.<br>• Micro-optimized `ReviewsScreen` images (`memCacheWidth/Height`, `RepaintBoundary`, `const` stars). |
 | Mauricio | • Implemented **Notification Center & Management** in Kotlin with Room persistence, Proto DataStore preferences, and caching.<br>• Implemented offline inbox browsing, deferred notification actions, and reconnect synchronization with `WorkManager`.<br>• Implemented asynchronous inbox updates using Kotlin Coroutines, `StateFlow`, and `Dispatchers.IO`.<br>• Delivered `NotificationsInboxScreen` and `NotificationDetailScreen`.<br>• Micro-optimized driver review summary aggregation using a single-pass accumulator strategy to reduce CPU spikes during review navigation profiling.<br>• Edited the Sprint 4 ethics video. |
 | Samara | • Implemented **Favorite Drivers for Passengers** feature in Kotlin with Room persistence, deferred synchronization, `LruCache` caching, and Glide image caching.<br>• Implemented eventual connectivity strategies for offline favorite-driver persistence and automatic synchronization on reconnect.<br>• Implemented local storage using Room for favorite-driver persistence.<br>• Implemented asynchronous loading and synchronization using Kotlin Coroutines with `Dispatchers.IO` and `Dispatchers.Main`.<br>• Implemented BQ-K4-2 (Type 4 — most favorited drivers by passengers) through the analytics pipeline.<br>• Delivered two new views: `FavoriteDriversActivity`, `FavoriteDriverDetailActivity`.<br>• Micro-optimized `RidesNearMeActivity` using `DiffUtil`, Glide thumbnail resizing, and cached nearby rides loading to improve RecyclerView rendering performance. |
-| Andrés | **TODO** |
+| Andrés | • Implemented **Offline Ride Continuity & Draft Synchronization** in Kotlin with Room-backed Create Ride drafts, pending synchronization queues, DataStore session continuity, and connectivity-aware ride persistence.<br>• Implemented eventual connectivity strategies for offline Create Ride publishing, deferred synchronization of ride actions (`start`, `complete`, `cancel`, `delete`), optimistic UI updates, and automatic reconciliation on reconnect.<br>• Implemented local persistence using Room (`create_ride_drafts`, `pending_ride_publishes`, `pending_ride_actions`) and DataStore (`auth_session.preferences_pb`) to support offline continuity and synchronization recovery.<br>• Implemented asynchronous draft persistence and synchronization using Kotlin Coroutines<br>• Delivered two new views: `CreateRideDraftsScreen`, `PendingRideSyncScreen`.<br>• Micro-optimized `CreateRideScreen` draft autosave persistence by reducing unnecessary Room writes and coroutine/I/O churn during typing interactions using a debounced persistence pipeline validated with Android Studio CPU profiling before/after analysis. |
