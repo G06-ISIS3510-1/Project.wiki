@@ -761,9 +761,7 @@ Even though the worst frame remained above budget, the screen now scrolls more c
 3. **Post-change profile.**
 4. **Deliverables in Wiki.** Rasterizer time before/after, memory delta snapshot.
 
-## 5.4 Mauricio / Samara / Andrés — TODO
-
-## 5.1 Mauricio — Driver review summary aggregation optimization
+## 5.4 Mauricio — Driver review summary aggregation optimization
 
 **Device:** Samsung Galaxy A05, Android 14, 4 GB RAM, Octa-Core CPU (2.4 GHz / 1.9 GHz), 5000 mAh battery, 128 GB storage.
 **Build:** Android Studio profiling build (`System Trace`).
@@ -935,7 +933,7 @@ fun calculateDriverReviewSummary(
 * Because the optimization targets computation efficiency rather than rendering or caching, the impact is primarily visible in CPU traces instead of memory or battery usage.
 * The optimization preserves identical application behavior while making the review summary recomputation path cheaper under repeated UI interactions.
 
-## 5.4 Samara — `HomeScreen` / `FrequentDestinationsSection`
+## 5.5 Samara — `HomeScreen` / `FrequentDestinationsSection`
 
 **Device:** Android Studio Emulator, Android 15.  
 **Build:** Android Studio profiling build (`Track Memory Consumption` + `System Trace`).  
