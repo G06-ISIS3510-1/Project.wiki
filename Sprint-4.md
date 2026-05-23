@@ -1335,7 +1335,7 @@ You can check the full Sprint 3 Caching strategies list [here](https://github.co
 
 ## 7. Ethics Video (max 46 pts)
 
-[Link]() TODO
+[Link](https://www.youtube.com/watch?v=RUV8xNUl4G0)
 
 ---
 
