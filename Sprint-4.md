@@ -234,7 +234,7 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 ---
 
 ### 2.2 Kotlin
-#### Feature K-S4-2 — Favorite Drivers for Passengers (Samara)
+#### Feature K-S4-1 — Favorite Drivers for Passengers (Samara)
 
 **New views (×2).**
 
@@ -298,6 +298,43 @@ Each Flutter feature below exercises **all four** strategy columns (Multi-thread
 * `FavoriteDriversActivity.kt`
 * `FavoriteDriverDetailActivity.kt`
 * `FavoriteDriverAdapter.kt`
+
+---
+
+#### Feature F-S4-2 — Notification Center & Management (Mauricio)
+
+**New views (×2).**
+
+* `app/src/main/java/com/wheels/app/features/notifications/presentation/ui/NotificationsInboxScreen.kt` — persistent notification inbox with grouped notifications, unread indicators, swipe-to-delete, and pull-to-refresh synchronization.
+* `app/src/main/java/com/wheels/app/features/notifications/presentation/ui/NotificationDetailScreen.kt` — detailed notification view with contextual ride/payment information and notification state management.
+
+**What it does and why it is new.** Previous sprints only supported transient push notifications without a persistent in-app history. Sprint 4 introduces a complete notification center for Kotlin Android: durable inbox storage, offline interaction support, queued synchronization actions, and notification analytics tied to BQ-R2 ("Which features are drivers spending more time on?"). Drivers can now revisit, manage, and clear notifications even after the original push notification disappears.
+
+##### Multi-threading strategy
+
+* **Kotlin Coroutines + `StateFlow`** power reactive inbox updates between the repository, ViewModel, and UI layers. Notification state changes propagate automatically to Compose screens without manual refreshes.
+* **`Dispatchers.IO`** is used for Room database operations, remote synchronization, and notification deletion tasks so expensive operations never block the main UI thread.
+* **`WorkManager` background workers** periodically synchronize notification states and flush queued offline operations even when the app is minimized or temporarily closed.
+* **Structured concurrency with `viewModelScope.launch`** isolates inbox operations (`markAsRead`, `deleteNotification`, `refreshInbox`) and exposes loading/error states independently to the UI.
+
+##### Local storage strategy
+
+* **Room database `notifications_table`** stores persistent inbox history, notification metadata, read state, timestamps, and cached notification content for offline browsing.
+* **Room table `pending_notification_actions`** stores deferred operations such as delete and mark-as-read actions while offline.
+* **Proto DataStore `notification_preferences.pb`** stores notification preferences including muted categories, inbox filters, and notification behavior configuration.
+
+##### Caching strategy
+
+* **Repository-level in-memory cache** stores the latest notification snapshots to reduce repeated Room queries during rapid inbox navigation and screen recompositions.
+* **Coil image caching** caches notification thumbnails and sender avatars using memory and disk caching layers optimized for Android image loading.
+* **ViewModel state retention** keeps recently loaded notification details alive across configuration changes and short navigation cycles to reduce redundant fetches.
+
+##### Eventual connectivity strategy
+
+* Offline-first inbox browsing allows users to access previously synchronized notifications without connectivity.
+* Delete and mark-as-read operations are applied locally first and inserted into `pending_notification_actions`.
+* `NotificationSyncWorker` retries queued operations automatically once connectivity is restored using `WorkManager` retry policies.
+* When the device reconnects, remote notification state is reconciled with local Room state to prevent duplicate or inconsistent inbox entries.
 
 ---
 
@@ -1106,7 +1143,7 @@ Text(
 | 11 | S3 | Origin Autocomplete + Current Location | Sensor-based origin suggestion. |
 | 12 | S3 | Create Ride | Driver publishes a ride. |
 | 13 | S3 | Ride Search and Booking | Passenger searches and books rides. |
-| 14 | **S4** | **TODO (Mauricio)** | **TODO** |
+| 14 | S4 | Notification Center & Management | Persistent in-app notification inbox with offline synchronization, deletion management, and notification detail views. |
 | 15 | S4 | Favorite Drivers for Passengers| Allows passengers to save trusted drivers as favorites |
 | 16 | **S4** | **TODO (Andrés)** | **TODO** |
 
@@ -1149,7 +1186,7 @@ All Sprint 4 features add their own EvC strategy. You can check the full Sprint 
 | **25** | **S4** | **No connectivity on Saved Destination Detail** | **Stats are computed from local SQLite + cached ride history; live route preview falls back to a static thumbnail.** | **Martín** |
 | **26** | **S4** | **No connectivity on Notification Inbox** | **Offline-first read from Hive; `markAsRead` / `archive` / `snooze` queued in `pending_notification_actions` and flushed by `NotificationActionsSyncWorker` on reconnect; live `Stream` resumes on reconnect.** | **Raúl** |
 | **27** | **S4** | **No connectivity on Notification Preferences** | **Reads from SharedPreferences (always local); writes update SharedPreferences immediately and are queued for Firestore mirror sync.** | **Raúl** |
-| **28** | **S4** | **TODO Mauricio** | **TODO** | **Mauricio** |
+| **28** | **S4** | **No connectivity on Notification Center** | **Offline inbox browsing from Room persistence; delete/read operations queued locally and synchronized by `NotificationSyncWorker` when connectivity is restored.** | **Mauricio** |
 | **29** | **S4** | **No connectivity while saving favorite drivers** | **Offline-first with deferred synchronization: favorite driver actions are stored locally in Room and synchronized automatically when connectivity returns.** | Samara |
 | **30** | **S4** | **TODO Andrés** | **TODO** | **Andrés** |
 
@@ -1169,7 +1206,7 @@ You can check the full Sprint 3 local storage strategies list [here](https://git
 | **17** | **S4** | **Flutter** | **Notification inbox durable store** | **Hive (`notifications_inbox_box_v1`)** | **Raúl** |
 | **18** | **S4** | **Flutter** | **Notification preferences (per category + quiet hours)** | **SharedPreferences (`notification_preferences:<userId>`)** | **Raúl** |
 | **19** | **S4** | **Flutter** | **Notification pending actions queue (mark-read / archive / snooze)** | **Hive list (`pending_notification_actions`)** | **Raúl** |
-| **20** | **S4** | **Kotlin** | **TODO** | **TODO** | **Mauricio** |
+| **20** | **S4** | **Kotlin** | **Persistent notification inbox storage** | **Room (`notifications_table`) + DataStore (`notification_preferences.pb`)** | **Mauricio** |
 | **21** | **S4** | **Kotlin** | **Favorite drivers persistence** | **Room (favorite_drivers) + SharedPreferences** | Samara |
 | **22** | **S4** | **Kotlin** | **TODO** | **TODO** | **Andrés** |
 
@@ -1190,7 +1227,7 @@ You can check the full Sprint 3 Multi-threading strategies list [here](https://g
 | **15** | **S4** | **Flutter** | **Notifications: `Stream<NotificationEvent>` from Firestore `snapshots()` for live inbox updates** | **Raúl** |
 | **16** | **S4** | **Flutter** | **Notifications: `Isolate.spawn` for inbox categorization / grouping / unread counts when inbox > 200 entries** | **Raúl** |
 | **17** | **S4** | **Flutter** | **Notifications: `Future.wait` for bootstrap + `async/await` + per-source handler for individual mutations** | **Raúl** |
-| **18** | **S4** | **Kotlin** | **TODO** | **Mauricio** |
+| **18** | **S4** | **Kotlin** | **Notification Center: Kotlin Coroutines + `StateFlow` + `WorkManager` for reactive inbox synchronization and deferred background operations** | **Mauricio** |
 | **19** | **S4** | **Kotlin** | **Favorite drivers async loading using Kotlin Coroutines with `Dispatchers.IO` to read Room data and `Dispatchers.Main` to update the UI without blocking the main thread** | **Samara** |
 | **20** | **S4** | **Kotlin** | **Favorite drivers deferred synchronization using Kotlin Coroutines with `Dispatchers.IO` to upload pending favorite-driver actions to Firestore when connectivity returns** | **Samara** |
 | **20** | **S4** | **Kotlin** | **TODO** | **Andrés** |
@@ -1210,7 +1247,7 @@ You can check the full Sprint 3 Caching strategies list [here](https://github.co
 | **11** | **S4** | **Flutter** | **Saved Destinations thumbnail cache** | **`cached_network_image` with `memCacheWidth/Height` matched to render size** | **Martín** |
 | **12** | **S4** | **Flutter** | **Notification detail LRU cache** | **`MemoryLruCache<String, NotificationDetail>` capacity 50, LRU eviction, invalidation on read/archive actions** | **Raúl** |
 | **13** | **S4** | **Flutter** | **Notification avatar image cache** | **`cached_network_image` with `memCacheWidth/Height` matched to render size** | **Raúl** |
-| **14** | **S4** | **Kotlin** | **TODO** | **TODO** | **Mauricio** |
+| **14** | **S4** | **Kotlin** | **Notification inbox snapshot cache** | **Repository in-memory cache + disk image caching for notification media** | **Mauricio** |
 | **15** | **S4** | **Kotlin** | **Favorite drivers cache** | **`LruCache<String, FavoriteDriver>` capacity 30 with LRU eviction and Glide image cache for driver avatars** | **Samara** |
 | **16** | **S4** | **Kotlin** | **TODO** | **TODO** | **Andrés** |
 
